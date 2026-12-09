@@ -142,205 +142,198 @@
             <button class="icon-btn" onclick="sendText()">➤</button>
         </div>
     </div>
-    <script type="module">
-        const cdnBase = ["https:", "", "www" + ".gstatic" + ".com", "firebasejs", "10.8.0"].join("/");
-        const { initializeApp } = await import(`${cdnBase}/firebase-app.js`);
-        const { getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc, onSnapshot, query, orderBy, updateDoc, deleteField, arrayUnion, arrayRemove } = await import(`${cdnBase}/firebase-firestore.js`);
+       <script type="module">
+        const host = ["www", "gstatic", "com"].join(".");
+        const path = ["firebasejs", "10.8.0"].join("/");
+        const base = "https://" + host + "/" + path;
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyDJD3H3WJLE_tuVB9ufHrYfNyFPsHq-AxA",
-            authDomain: ["my-chat-3d9fe", "firebaseapp", "com"].join("."),
-            projectId: "my-chat-3d9fe",
-            storageBucket: ["my-chat-3d9fe", "firebasestorage", "app"].join("."),
-            messagingSenderId: "418324449408",
-            appId: "1:418324449408:web:31744ee4fa5f0342d93e65"
-        };
+        Promise.all([
+            import(base + "/firebase-app.js"),
+            import(base + "/firebase-firestore.js")
+        ]).then(([appMod, fsMod]) => {
+            const { initializeApp } = appMod;
+            const { getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc, onSnapshot, query, orderBy, updateDoc, deleteField, arrayUnion, arrayRemove } = fsMod;
 
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
+            const firebaseConfig = {
+                apiKey: "AIzaSyDJD3H3WJLE_tuVB9ufHrYfNyFPsHq-AxA",
+                authDomain: ["my-chat-3d9fe", "firebaseapp", "com"].join("."),
+                projectId: "my-chat-3d9fe",
+                storageBucket: ["my-chat-3d9fe", "firebasestorage", "app"].join("."),
+                messagingSenderId: "418324449408",
+                appId: "1:418324449408:web:31744ee4fa5f0342d93e65"
+            };
 
-        let currentUser = "";
-        let currentRoom = "";
-        let isSpyMode = false;
-        let userId = "u_" + Math.random().toString(36).substr(2, 9);
-        let unsubMessages = null;
-        let unsubRoom = null;
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
 
-        let localLiveStream = null;
-        let peerConnections = {};
-        let unsubSignaling = null;
-        let isSpeakingLive = false;
-        let isInMicQueue = false;
-        let isSpeakerMuted = false;
-        const rtcConfig = { iceServers: [{ urls: ["stun", ["stun", "l", "google", "com:19302"].join(".")].join(":") }] };
+            let currentUser = "";
+            let currentRoom = "";
+            let isSpyMode = false;
+            let userId = "u_" + Math.random().toString(36).substr(2, 9);
+            let unsubMessages = null;
+            let unsubRoom = null;
 
-        function normalizeDigits(str) {
-            return str.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-        }
+            let localLiveStream = null;
+            let peerConnections = {};
+            let unsubSignaling = null;
+            let isSpeakingLive = false;
+            let isInMicQueue = false;
+            let isSpeakerMuted = false;
+            const rtcConfig = { iceServers: [{ urls: "stun:" + ["stun", "l", "google", "com:19302"].join(".") }] };
 
-        window.openAdminPanel = async function() {
-            const pass = prompt("أدخل الرقم السري للإعدادات:");
-            if (pass === null) return;
-            if (normalizeDigits(pass.trim()) !== "0503") {
-                alert("الرقم السري غير صحيح!");
-                return;
+            function normalizeDigits(str) {
+                return str.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
             }
-            document.getElementById("login-screen").style.display = "none";
-            document.getElementById("admin-screen").style.display = "flex";
-            loadAdminRooms();
-        };
 
-        window.closeAdminPanel = function() {
-            document.getElementById("admin-screen").style.display = "none";
-            document.getElementById("login-screen").style.display = "flex";
-        };
-
-        async function loadAdminRooms() {
-            const listEl = document.getElementById("admin-rooms-list");
-            listEl.innerHTML = '<p style="text-align:center; color:#888;">جاري التحميل...</p>';
-            try {
-                const snap = await getDocs(collection(db, "rooms"));
-                if (snap.empty) {
-                    listEl.innerHTML = '<p style="text-align:center; color:#888;">لا توجد غرف مفتوحة حالياً.</p>';
+            window.openAdminPanel = async function() {
+                const pass = prompt("أدخل الرقم السري للإعدادات:");
+                if (pass === null) return;
+                if (normalizeDigits(pass.trim()) !== "0503") {
+                    alert("الرقم السري غير صحيح!");
                     return;
                 }
-                listEl.innerHTML = "";
-                snap.forEach(roomDoc => {
-                    const data = roomDoc.data();
-                    const rCode = roomDoc.id;
-                    const rName = data.roomName || "غرفة بدون اسم";
-                    const membersCount = data.members ? Object.keys(data.members).length : 0;
-
-                    const card = document.createElement("div");
-                    card.className = "room-card";
-                    card.innerHTML = `
-                        <div class="room-card-info">
-                            <span>${rName} (#${rCode})</span>
-                            <span style="color:#30d158; font-size:13px;">المتواجدون: ${membersCount}</span>
-                        </div>
-                        <div class="room-actions">
-                            <button class="btn-spy" onclick="enterAsSpy('${rCode}')">👁️ دخول كمشرف (مخفي)</button>
-                            <button class="btn-del-room" onclick="deleteEntireRoom('${rCode}')">🗑️ حذف الغرفة</button>
-                        </div>
-                    `;
-                    listEl.appendChild(card);
-                });
-            } catch (e) {
-                listEl.innerHTML = '<p style="text-align:center; color:#ff453a;">حدث خطأ أثناء جلب الغرف.</p>';
-            }
-        }
-
-        window.enterAsSpy = function(roomCode) {
-            document.getElementById("admin-screen").style.display = "none";
-            joinRoom(true, roomCode);
-        };
-
-        window.deleteEntireRoom = async function(roomCode) {
-            if (!confirm(`هل أنت متأكد من حذف الغرفة #${roomCode} وجميع رسائلها نهائياً؟`)) return;
-            try {
-                const msgsSnap = await getDocs(collection(db, "rooms", roomCode, "messages"));
-                const sigSnap = await getDocs(collection(db, "rooms", roomCode, "voiceSignals"));
-                const delPromises = [];
-                msgsSnap.forEach(m => delPromises.push(deleteDoc(m.ref)));
-                sigSnap.forEach(s => delPromises.push(deleteDoc(s.ref)));
-                await Promise.all(delPromises);
-                await deleteDoc(doc(db, "rooms", roomCode));
+                document.getElementById("login-screen").style.display = "none";
+                document.getElementById("admin-screen").style.display = "flex";
                 loadAdminRooms();
-            } catch (e) {
-                alert("تعذر حذف الغرفة.");
-            }
-        };
+            };
 
-        window.joinRoom = async function(spy = false, forcedCode = null) {
-            isSpyMode = spy;
-            let rawCode = forcedCode || document.getElementById("room-code-input").value;
-            currentRoom = normalizeDigits(rawCode.trim()).replace(/\//g, "_");
-            currentUser = spy ? "المشرف" : document.getElementById("username-input").value.trim();
-            let inputRoomName = document.getElementById("room-name-input").value.trim();
+            window.closeAdminPanel = function() {
+                document.getElementById("admin-screen").style.display = "none";
+                document.getElementById("login-screen").style.display = "flex";
+            };
 
-            if (!spy && !currentUser) return alert("يرجى إدخال الاسم المستعار");
-            if (!currentRoom || currentRoom.length < 2) return alert("يرجى إدخال رمز غرفة لا يقل عن حرفين أو رقمين");
-
-            const roomRef = doc(db, "rooms", currentRoom);
-            const roomSnap = await getDoc(roomRef);
-
-            let finalRoomName = "";
-            if (roomSnap.exists() && roomSnap.data().roomName) {
-                finalRoomName = roomSnap.data().roomName;
-            } else {
-                finalRoomName = inputRoomName || `غرفة ${currentRoom}`;
-                await setDoc(roomRef, { roomName: finalRoomName, createdAt: Date.now(), micQueue: [] }, { merge: true });
-            }
-
-            if (!isSpyMode) {
-                await setDoc(roomRef, { members: { [userId]: currentUser } }, { merge: true });
-            }
-
-            document.getElementById("login-screen").style.display = "none";
-            document.getElementById("chat-screen").style.display = "flex";
-            document.getElementById("display-room-name").innerText = finalRoomName;
-            document.getElementById("display-room-code").innerText = "#" + currentRoom;
-            document.getElementById("spy-badge").style.display = isSpyMode ? "inline-block" : "none";
-            document.getElementById("mic-req-btn").style.display = isSpyMode ? "none" : "inline-block";
-
-            listenToRoomData();
-            listenToMessages();
-            listenToVoiceSignaling();
-        };
-
-        function listenToRoomData() {
-            const roomRef = doc(db, "rooms", currentRoom);
-            unsubRoom = onSnapshot(roomRef, async (docSnap) => {
-                if (!docSnap.exists()) {
-                    alert("تم إغلاق وحذف هذه الغرفة من قبل الإدارة.");
-                    leaveRoom(true);
-                    return;
-                }
-                const data = docSnap.data();
-                if (data.roomName) {
-                    document.getElementById("display-room-name").innerText = data.roomName;
-                }
-
-                const membersBar = document.getElementById("members-bar");
-                const members = data.members ? Object.values(data.members) : [];
-                membersBar.innerHTML = members.length === 0 
-                    ? '<span>المتواجدون: لا يوجد أعضاء ظاهرون</span>' 
-                    : '<span>المتواجدون:</span> ' + members.map(m => `<span class="member-tag">${m}</span>`).join("");
-
-                const speaker = data.activeSpeaker || null;
-                const queue = data.micQueue || [];
-                const speakerText = document.getElementById("current-speaker-text");
-                const liveDot = document.getElementById("live-dot");
-                const micBtn = document.getElementById("mic-req-btn");
-                const queueText = document.getElementById("mic-queue-text");
-
-                if (!speaker && queue.length > 0 && queue[0].id === userId && !isSpeakingLive) {
-                    await claimMicNow();
-                    return;
-                }
-
-                if (speaker) {
-                    liveDot.classList.add("active");
-                    speakerText.innerText = `يتحدث الآن: ${speaker.name}`;
-                    if (speaker.id === userId) {
-                        isSpeakingLive = true;
-                        isInMicQueue = false;
-                        micBtn.innerText = "🛑 إنهاء التحدث";
-                        micBtn.className = "voice-btn btn-request-mic speaking";
-                    } else {
-                        isSpeakingLive = false;
-                        const amIQueued = queue.some(q => q.id === userId);
-                        isInMicQueue = amIQueued;
-                        micBtn.innerText = amIQueued ? "⏳ إلغاء الطلب" : "✋ طلب المايك";
-                        micBtn.className = "voice-btn btn-request-mic" + (amIQueued ? " waiting" : "");
-                        if (!peerConnections[speaker.id]) {
-                            requestAudioFromSpeaker(speaker.id);
-                        }
+            async function loadAdminRooms() {
+                const listEl = document.getElementById("admin-rooms-list");
+                listEl.innerHTML = '<p style="text-align:center; color:#888;">جاري التحميل...</p>';
+                try {
+                    const snap = await getDocs(collection(db, "rooms"));
+                    if (snap.empty) {
+                        listEl.innerHTML = '<p style="text-align:center; color:#888;">لا توجد غرف مفتوحة حالياً.</p>';
+                        return;
                     }
+                    listEl.innerHTML = "";
+                    snap.forEach(roomDoc => {
+                        const data = roomDoc.data();
+                        const rCode = roomDoc.id;
+                        const rName = data.roomName || "غرفة بدون اسم";
+                        const membersCount = data.members ? Object.keys(data.members).length : 0;
+
+                        const card = document.createElement("div");
+                        card.className = "room-card";
+                        card.innerHTML = `
+                            <div class="room-card-info">
+                                <span>${rName} (#${rCode})</span>
+                                <span style="color:#30d158; font-size:13px;">المتواجدون: ${membersCount}</span>
+                            </div>
+                            <div class="room-actions">
+                                <button class="btn-spy" onclick="enterAsSpy('${rCode}')">👁️ دخول كمشرف (مخفي)</button>
+                                <button class="btn-del-room" onclick="deleteEntireRoom('${rCode}')">🗑️ حذف الغرفة</button>
+                            </div>
+                        `;
+                        listEl.appendChild(card);
+                    });
+                } catch (e) {
+                    listEl.innerHTML = '<p style="text-align:center; color:#ff453a;">حدث خطأ أثناء جلب الغرف.</p>';
+                }
+            }
+
+            window.enterAsSpy = function(roomCode) {
+                document.getElementById("admin-screen").style.display = "none";
+                joinRoom(true, roomCode);
+            };
+
+            window.deleteEntireRoom = async function(roomCode) {
+                if (!confirm(`هل أنت متأكد من حذف الغرفة #${roomCode} وجميع رسائلها نهائياً؟`)) return;
+                try {
+                    const msgsSnap = await getDocs(collection(db, "rooms", roomCode, "messages"));
+                    const sigSnap = await getDocs(collection(db, "rooms", roomCode, "voiceSignals"));
+                    const delPromises = [];
+                    msgsSnap.forEach(m => delPromises.push(deleteDoc(m.ref)));
+                    sigSnap.forEach(s => delPromises.push(deleteDoc(s.ref)));
+                    await Promise.all(delPromises);
+                    await deleteDoc(doc(db, "rooms", roomCode));
+                    loadAdminRooms();
+                } catch (e) {
+                    alert("تعذر حذف الغرفة.");
+                }
+            };
+
+            window.joinRoom = async function(spy = false, forcedCode = null) {
+                isSpyMode = spy;
+                let rawCode = forcedCode || document.getElementById("room-code-input").value;
+                currentRoom = normalizeDigits(rawCode.trim()).replace(/\//g, "_");
+                currentUser = spy ? "المشرف" : document.getElementById("username-input").value.trim();
+                let inputRoomName = document.getElementById("room-name-input").value.trim();
+
+                if (!spy && !currentUser) return alert("يرجى إدخال الاسم المستعار");
+                if (!currentRoom || currentRoom.length < 2) return alert("يرجى إدخال رمز غرفة لا يقل عن حرفين أو رقمين");
+
+                const roomRef = doc(db, "rooms", currentRoom);
+                const roomSnap = await getDoc(roomRef);
+
+                let finalRoomName = "";
+                if (roomSnap.exists() && roomSnap.data().roomName) {
+                    finalRoomName = roomSnap.data().roomName;
                 } else {
-                    liveDot.classList.remove("active");
-                    speakerText.innerText = "المايك متاح للجميع";
-                    isSpeakingLive = false;
-                    isInMicQueue = false;
-                    micBtn.innerText = "🎤 استلام المايك";
-                    micBtn.className = "voice-btn btn-request-mic";
+                    finalRoomName = inputRoomName || `غرفة ${currentRoom}`;
+                    await setDoc(roomRef, { roomName: finalRoomName, createdAt: Date.now(), micQueue: [] }, { merge: true });
+                }
+
+                if (!isSpyMode) {
+                    await setDoc(roomRef, { members: { [userId]: currentUser } }, { merge: true });
+                }
+
+                document.getElementById("login-screen").style.display = "none";
+                document.getElementById("chat-screen").style.display = "flex";
+                document.getElementById("display-room-name").innerText = finalRoomName;
+                document.getElementById("display-room-code").innerText = "#" + currentRoom;
+                document.getElementById("spy-badge").style.display = isSpyMode ? "inline-block" : "none";
+                document.getElementById("mic-req-btn").style.display = isSpyMode ? "none" : "inline-block";
+
+                listenToRoomData();
+                listenToMessages();
+                listenToVoiceSignaling();
+            };
+
+            function listenToRoomData() {
+                const roomRef = doc(db, "rooms", currentRoom);
+                unsubRoom = onSnapshot(roomRef, async (docSnap) => {
+                    if (!docSnap.exists()) {
+                        alert("تم إغلاق وحذف هذه الغرفة من قبل الإدارة.");
+                        leaveRoom(true);
+                        return;
+                    }
+                    const data = docSnap.data();
+                    if (data.roomName) {
+                        document.getElementById("display-room-name").innerText = data.roomName;
+                    }
+
+                    const membersBar = document.getElementById("members-bar");
+                    const members = data.members ? Object.values(data.members) : [];
+                    membersBar.innerHTML = members.length === 0 
+                        ? '<span>المتواجدون: لا يوجد أعضاء ظاهرون</span>' 
+                        : '<span>المتواجدون:</span> ' + members.map(m => `<span class="member-tag">${m}</span>`).join("");
+
+                    const speaker = data.activeSpeaker || null;
+                    const queue = data.micQueue || [];
+                    const speakerText = document.getElementById("current-speaker-text");
+                    const liveDot = document.getElementById("live-dot");
+                    const micBtn = document.getElementById("mic-req-btn");
+                    const queueText = document.getElementById("mic-queue-text");
+
+                    if (!speaker && queue.length > 0 && queue[0].id === userId && !isSpeakingLive) {
+                        await claimMicNow();
+                        return;
+                    }
+
+                    if (speaker) {
+                        liveDot.classList.add("active");
+                        speakerText.innerText = `يتحدث الآن: ${speaker.name}`;
+                        if (speaker.id === userId) {
+                            isSpeakingLive = true;
+                            isInMicQueue = false;
+                            micBtn.innerText = "🛑 إنهاء التحدث";
+                            micBtn.className = "voice-btn btn-request-mic speaking";
+                        } else {
+                            isSpeakingLive = false;
+ 
