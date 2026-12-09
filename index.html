@@ -5,104 +5,75 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>محادثة خاصة</title>
+<title>دردشة خاصة</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background: #0b1116; color: #e9edef; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-  
-  /* شاشة الدخول */
-  #login { position: fixed; inset: 0; background: #0b1116; z-index: 100; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; gap: 14px; }
-  #login h2 { color: #00e5ff; margin-bottom: 10px; font-size: 22px; }
-  .inp { width: 100%; max-width: 320px; background: #161f27; border: 1px solid #263542; color: #fff; padding: 14px; border-radius: 14px; font-size: 16px; text-align: center; outline: none; }
-  .inp:focus { border-color: #00e5ff; }
-
-  /* الشريط العلوي */
-  .hdr { background: #111921; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e2b36; flex-shrink: 0; }
-  .hdr-info h3 { color: #00e5ff; font-size: 18px; margin-bottom: 2px; }
-  .hdr-info span { color: #4ade80; font-size: 12px; }
-  .hdr-btns { display: flex; gap: 10px; }
-  .cbtn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid #263542; background: #18232d; color: #fff; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-
-  /* منطقة الرسائل */
-  #msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-  .msg { max-width: 78%; padding: 10px 14px; border-radius: 16px; position: relative; word-wrap: break-word; cursor: pointer; transition: transform 0.1s; user-select: none; }
-  .msg:active { transform: scale(0.98); }
-  .me { align-self: flex-start; background: #0d3b46; border: 1px solid #00bcd4; border-bottom-right-radius: 4px; }
-  .other { align-self: flex-end; background: #18232d; border: 1px solid #2b3c4b; border-bottom-left-radius: 4px; }
-  .sender { font-size: 11px; color: #00e5ff; margin-bottom: 4px; font-weight: bold; }
-  .other .sender { color: #fbbf24; }
-  
-  /* الاقتباس داخل الرسالة */
-  .q-box { background: rgba(0,0,0,0.35); border-right: 3px solid #00e5ff; padding: 5px 8px; border-radius: 6px; margin-bottom: 6px; font-size: 12px; color: #cbd5e1; }
-  .q-name { color: #00e5ff; font-weight: bold; font-size: 11px; margin-bottom: 2px; }
-
-  .txt { font-size: 15px; line-height: 1.45; }
-  .meta { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 5px; font-size: 11px; color: #94a3b8; }
-  .st-ok { color: #4ade80; font-weight: bold; font-size: 13px; }
-  .st-err { color: #ef4444; font-weight: bold; font-size: 13px; }
-
-  /* تنبيه PING */
-  .ping-msg { align-self: center; background: rgba(245, 158, 11, 0.12); border: 1px solid #f59e0b; color: #fbbf24; padding: 7px 18px; border-radius: 20px; font-size: 13px; font-weight: bold; margin: 4px 0; }
-
-  /* شريط الرد المؤقت */
-  #replyBar { display: none; background: #161f27; border-top: 1px solid #263542; padding: 8px 14px; justify-content: space-between; align-items: center; }
-  .r-info { border-right: 3px solid #00e5ff; padding-right: 8px; overflow: hidden; }
-  .r-title { color: #00e5ff; font-size: 12px; font-weight: bold; }
-  .r-text { color: #cbd5e1; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
-  .r-close { background: none; border: none; color: #94a3b8; font-size: 18px; padding: 4px 8px; cursor: pointer; }
-
-  /* شريط الكتابة السفلي */
-  .ftr { background: #111921; padding: 10px 12px; display: flex; align-items: center; gap: 8px; border-top: 1px solid #1e2b36; flex-shrink: 0; }
-  #txtIn { flex: 1; min-width: 0; background: #18232d; border: 1px solid #2b3c4b; color: #fff; padding: 11px 15px; border-radius: 22px; font-size: 15px; outline: none; }
-  #txtIn:focus { border-color: #00e5ff; }
-  .ibtn { width: 42px; height: 42px; border-radius: 50%; border: none; background: #00e5ff; color: #000; font-size: 17px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; font-weight: bold; }
-  .mic-btn { background: #1e2b36; color: #e2e8f0; border: 1px solid #334155; }
-  .mic-rec { background: #ef4444 !important; color: #fff !important; animation: pulse 1s infinite; }
-  .ping-btn { background: #18232d; color: #fbbf24; border: 1px solid #f59e0b; padding: 0 12px; height: 40px; border-radius: 20px; font-size: 12px; font-weight: bold; flex-shrink: 0; cursor: pointer; }
-
-  /* قائمة خيارات الرسالة */
-  #ctxMenu { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 200; justify-content: center; align-items: center; padding: 20px; }
-  .ctx-box { background: #18232d; border: 1px solid #2b3c4b; border-radius: 16px; width: 100%; max-width: 260px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-  .ctx-item { width: 100%; padding: 15px; background: none; border: none; border-bottom: 1px solid #23313f; color: #fff; font-size: 15px; text-align: center; cursor: pointer; display: block; }
-  .ctx-item:last-child { border-bottom: none; }
-  .ctx-item:active { background: #23313f; }
-  .ctx-del { color: #ef4444; font-weight: bold; }
-
-  /* تنبيه النسخ */
-  #toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: #00e5ff; color: #000; padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: bold; opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 300; }
-
-  audio { height: 34px; max-width: 210px; margin-top: 4px; }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#0b1116;color:#e9edef;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#login{position:fixed;inset:0;background:#0b1116;z-index:100;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;gap:14px}
+#login h2{color:#00e5ff;margin-bottom:8px;font-size:22px}
+.inp{width:100%;max-width:320px;background:#161f27;border:1px solid #263542;color:#fff;padding:14px;border-radius:14px;font-size:16px;text-align:center;outline:none}
+.inp:focus{border-color:#00e5ff}
+.go-btn{width:100%;max-width:320px;background:#00e5ff;color:#000;border:none;padding:14px;border-radius:14px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:4px}
+.hdr{background:#111921;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e2b36;flex-shrink:0}
+.hdr-info h3{color:#00e5ff;font-size:18px;margin-bottom:2px}
+.hdr-info span{color:#4ade80;font-size:12px}
+.hdr-btns{display:flex;gap:10px}
+.cbtn{width:38px;height:38px;border-radius:50%;border:1px solid #263542;background:#18232d;color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:78%;padding:10px 14px;border-radius:16px;position:relative;word-wrap:break-word;cursor:pointer;user-select:none}
+.me{align-self:flex-start;background:#0d3b46;border:1px solid #00bcd4;border-bottom-right-radius:4px}
+.other{align-self:flex-end;background:#18232d;border:1px solid #2b3c4b;border-bottom-left-radius:4px}
+.sender{font-size:11px;color:#00e5ff;margin-bottom:4px;font-weight:bold}
+.other .sender{color:#fbbf24}
+.q-box{background:rgba(0,0,0,0.35);border-right:3px solid #00e5ff;padding:5px 8px;border-radius:6px;margin-bottom:6px;font-size:12px;color:#cbd5e1}
+.q-name{color:#00e5ff;font-weight:bold;font-size:11px;margin-bottom:2px}
+.txt{font-size:15px;line-height:1.45}
+.meta{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:5px;font-size:11px;color:#94a3b8}
+.st-ok{color:#4ade80;font-weight:bold;font-size:13px}
+.st-err{color:#ef4444;font-weight:bold;font-size:13px}
+.ping-msg{align-self:center;background:rgba(245,158,11,0.12);border:1px solid #f59e0b;color:#fbbf24;padding:7px 18px;border-radius:20px;font-size:13px;font-weight:bold;margin:4px 0}
+#replyBar{display:none;background:#161f27;border-top:1px solid #263542;padding:8px 14px;justify-content:space-between;align-items:center}
+.r-info{border-right:3px solid #00e5ff;padding-right:8px;overflow:hidden}
+.r-title{color:#00e5ff;font-size:12px;font-weight:bold}
+.r-text{color:#cbd5e1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.r-close{background:none;border:none;color:#94a3b8;font-size:18px;padding:4px 8px;cursor:pointer}
+.ftr{background:#111921;padding:10px 12px;display:flex;align-items:center;gap:8px;border-top:1px solid #1e2b36;flex-shrink:0}
+#txtIn{flex:1;min-width:0;background:#18232d;border:1px solid #2b3c4b;color:#fff;padding:11px 15px;border-radius:22px;font-size:15px;outline:none}
+#txtIn:focus{border-color:#00e5ff}
+.ibtn{width:42px;height:42px;border-radius:50%;border:none;background:#00e5ff;color:#000;font-size:17px;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;font-weight:bold}
+.mic-btn{background:#1e2b36;color:#e2e8f0;border:1px solid #334155}
+.mic-rec{background:#ef4444!important;color:#fff!important;animation:pulse 1s infinite}
+.ping-btn{background:#18232d;color:#fbbf24;border:1px solid #f59e0b;padding:0 12px;height:40px;border-radius:20px;font-size:12px;font-weight:bold;flex-shrink:0;cursor:pointer}
+#ctxMenu{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:200;justify-content:center;align-items:center;padding:20px}
+.ctx-box{background:#18232d;border:1px solid #2b3c4b;border-radius:16px;width:100%;max-width:260px;overflow:hidden}
+.ctx-item{width:100%;padding:15px;background:none;border:none;border-bottom:1px solid #23313f;color:#fff;font-size:15px;text-align:center;cursor:pointer;display:block}
+.ctx-item:last-child{border-bottom:none}
+.ctx-del{color:#ef4444;font-weight:bold}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#00e5ff;color:#000;padding:6px 16px;border-radius:20px;font-size:13px;font-weight:bold;opacity:0;pointer-events:none;transition:opacity 0.25s;z-index:300}
+audio{height:34px;max-width:210px;margin-top:4px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
 </style>
 </head>
 <body>
-
 <div id="toast">تم النسخ</div>
-
-<!-- شاشة الدخول -->
 <div id="login">
-  <h2>دخول الغرفة الخاصة</h2>
+  <h2>دخول الدردشة الخاصة</h2>
   <input type="text" id="uIn" class="inp" placeholder="الاسم المستعار">
-  <input type="text" id="rIn" class="inp" placeholder="اسم الغرفة (مثال: العيال)">
+  <input type="text" id="rIn" class="inp" placeholder="اسم الدردشة">
   <input type="tel" id="pIn" class="inp" maxlength="4" placeholder="رقم الغرفة (4 أرقام)" oninput="autoGo()">
+  <button type="button" class="go-btn" onclick="forceGo()">دخول الدردشة</button>
 </div>
-
-<!-- الهيدر -->
 <div class="hdr">
   <div class="hdr-btns">
     <button class="cbtn" onclick="doLogout()" title="خروج">🚪</button>
-    <button class="cbtn" onclick="clearLocal()" title="تنظيف الشاشة">🧹</button>
+    <button class="cbtn" onclick="clearLocal()" title="تنظيف">🧹</button>
   </div>
-  <div class="hdr-info" style="text-align: left;">
-    <h3 id="roomTitle">الغرفة</h3>
+  <div class="hdr-info" style="text-align:left">
+    <h3 id="roomTitle">الدردشة</h3>
     <span id="userTitle">متصل</span>
   </div>
 </div>
-
-<!-- الرسائل -->
 <div id="msgs"></div>
-
-<!-- شريط الرد -->
 <div id="replyBar">
   <div class="r-info">
     <div class="r-title" id="repName"></div>
@@ -110,16 +81,12 @@
   </div>
   <button class="r-close" onclick="cancelReply()">✕</button>
 </div>
-
-<!-- شريط الكتابة -->
 <div class="ftr">
   <button class="ibtn" onclick="sendText()">➤</button>
-  <input type="text" id="txtIn" placeholder="اكتب رسالة..." onkeypress="if(event.key==='Enter') sendText()">
+  <input type="text" id="txtIn" placeholder="اكتب رسالة..." onkeypress="if(event.key==='Enter')sendText()">
   <button class="ibtn mic-btn" id="micBtn" onclick="toggleRec()">🎤</button>
   <button class="ping-btn" onclick="sendPing()">PING</button>
 </div>
-
-<!-- قائمة الخيارات عند الضغط على الرسالة -->
 <div id="ctxMenu" onclick="closeMenu(event)">
   <div class="ctx-box">
     <button class="ctx-item" onclick="doReply()">↩️ رد</button>
@@ -128,333 +95,155 @@
     <button class="ctx-item" style="color:#94a3b8" onclick="document.getElementById('ctxMenu').style.display='none'">إلغاء</button>
   </div>
 </div>
-
 <script>
-  var P1 = "https:" + "//";
-  var P2 = "firestore.google" + "apis." + "com/v1/";
-  var DB = P1 + P2 + "projects/my-chat-3d9fe/databases/(default)/documents/";
-  var usr = "", rm = "", rmName = "", poll = null;
-  var localMsgs = [];
-  var selMsg = null;
-  var replyData = null;
-  var mediaRec = null, chunks = [], recTimer = null, recSec = 0;
+var _0x1 = atob("aHR0cHM6Ly9maXJlc3RvcmUuZ29vZ2xlYXBpcy5jb20vdjEv");
+var DB = _0x1 + "projects/my-chat-3d9fe/databases/(default)/documents/";
+var usr="",rm="",rmName="",poll=null,localMsgs=[],selMsg=null,replyData=null,mediaRec=null,chunks=[],recTimer=null,recSec=0,lastHash="";
 
-  function fixNum(s) {
-    var a = ["\u0660","\u0661","\u0662","\u0663","\u0664","\u0665","\u0666","\u0667","\u0668","\u0669"];
-    for (var i = 0; i < 10; i++) { s = s.split(a[i]).join(i); }
-    return s.replace(/[^0-9]/g, "");
-  }
-
-  window.onload = function() {
-    var u = localStorage.getItem("cu");
-    var r = localStorage.getItem("cr");
-    var p = localStorage.getItem("cp");
-    if (u && r && p && p.length === 4) { startApp(u, r, p); }
-  };
-
-  function autoGo() {
-    var u = document.getElementById("uIn").value.trim();
-    var r = document.getElementById("rIn").value.trim();
-    var p = fixNum(document.getElementById("pIn").value);
-    if (p.length === 4) {
-      if (!u) u = "عضو";
-      if (!r) r = "غرفة " + p;
-      localStorage.setItem("cu", u);
-      localStorage.setItem("cr", r);
-      localStorage.setItem("cp", p);
-      startApp(u, r, p);
-    }
-  }
-
-  function doLogout() {
-    if (poll) clearInterval(poll);
-    localStorage.clear();
-    location.reload();
-  }
-
-  function clearLocal() {
-    document.getElementById("msgs").innerHTML = "";
-  }
-
-  function startApp(u, r, p) {
-    usr = u; rmName = r; rm = "room_" + p;
-    document.getElementById("login").style.display = "none";
-    document.getElementById("roomTitle").innerText = rmName;
-    document.getElementById("userTitle").innerText = usr;
-    fetchMsgs();
-    poll = setInterval(fetchMsgs, 2500);
-  }
-
-  function nowTime() {
-    var d = new Date();
-    var h = d.getHours(), m = d.getMinutes();
-    var ap = h >= 12 ? "م" : "ص";
-    h = h % 12 || 12;
-    return h + ":" + (m < 10 ? "0" + m : m) + " " + ap;
-  }
-
-  async function postDoc(payload) {
-    var res = await fetch(DB + rm, {
-      method: "POST",
-  async function postDoc(payload) {
-    var res = await fetch(DB + rm, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fields: payload })
-    });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    return await res.json();
-  }
-
-  async function sendText() {
-    var inp = document.getElementById("txtIn");
-    var t = inp.value.trim();
-    if (!t) return;
-    inp.value = "";
-
-    var tempId = "tmp_" + Date.now();
-    var ts = Date.now();
-    var tm = nowTime();
-    var rep = replyData ? { name: replyData.name, text: replyData.text } : null;
-    cancelReply();
-
-    var msgObj = { id: tempId, docName: "", u: usr, t: t, type: "text", tm: tm, ts: ts, status: "sending", rep: rep };
-    localMsgs.push(msgObj);
-    render();
-
-    try {
-      var fields = {
-        u: { stringValue: usr },
-        t: { stringValue: t },
-        type: { stringValue: "text" },
-        tm: { stringValue: tm },
-        ts: { integerValue: String(ts) }
-      };
-      if (rep) {
-        fields.repName = { stringValue: rep.name };
-        fields.repText = { stringValue: rep.text };
-      }
-      var data = await postDoc(fields);
-      msgObj.status = "ok";
-      msgObj.docName = data.name;
-      render();
-    } catch (e) {
-      msgObj.status = "err";
-      render();
-    }
-  }
-
-  async function sendPing() {
-    var ts = Date.now();
-    var tm = nowTime();
-    try {
-      await postDoc({
-        u: { stringValue: usr },
-        t: { stringValue: "PING!" },
-        type: { stringValue: "ping" },
-        tm: { stringValue: tm },
-        ts: { integerValue: String(ts) }
-      });
-      fetchMsgs();
-    } catch (e) {}
-  }
-
-  async function toggleRec() {
-    var btn = document.getElementById("micBtn");
-    if (mediaRec && mediaRec.state === "recording") {
-      mediaRec.stop();
-      clearInterval(recTimer);
-      btn.classList.remove("mic-rec");
-      btn.innerText = "🎤";
-      return;
-    }
-    try {
-      var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      chunks = [];
-      mediaRec = new MediaRecorder(stream);
-      mediaRec.ondataavailable = function(e) { if (e.data.size > 0) chunks.push(e.data); };
-      mediaRec.onstop = function() {
-        stream.getTracks().forEach(tr => tr.stop());
-        var blob = new Blob(chunks, { type: "audio/webm" });
-        var reader = new FileReader();
-        reader.onloadend = function() { sendAudio(reader.result); };
-        reader.readAsDataURL(blob);
-      };
-      mediaRec.start();
-      recSec = 0;
-      btn.classList.add("mic-rec");
-      btn.innerText = "50";
-      recTimer = setInterval(function() {
-        recSec++;
-        btn.innerText = (50 - recSec);
-        if (recSec >= 50) toggleRec();
-      }, 1000);
-    } catch (e) {
-      alert("يرجى السماح بالوصول للميكروفون");
-    }
-  }
-
-  async function sendAudio(b64) {
-    var tempId = "tmp_" + Date.now();
-    var ts = Date.now();
-    var tm = nowTime();
-    var msgObj = { id: tempId, docName: "", u: usr, t: b64, type: "audio", tm: tm, ts: ts, status: "sending" };
-    localMsgs.push(msgObj);
-    render();
-    try {
-      var data = await postDoc({
-        u: { stringValue: usr },
-        t: { stringValue: b64 },
-        type: { stringValue: "audio" },
-        tm: { stringValue: tm },
-        ts: { integerValue: String(ts) }
-      });
-      msgObj.status = "ok";
-      msgObj.docName = data.name;
-      render();
-    } catch (e) {
-      msgObj.status = "err";
-      render();
-    }
-  }
-
-  async function fetchMsgs() {
-    try {
-      var res = await fetch(DB + rm + "?pageSize=50");
-      if (!res.ok) return;
-      var data = await res.json();
-      if (!data.documents) return;
-
-      var serverList = data.documents.map(function(d) {
-        var f = d.fields || {};
-        return {
-          id: d.name,
-          docName: d.name,
-          u: f.u ? f.u.stringValue : "",
-          t: f.t ? f.t.stringValue : "",
-          type: f.type ? f.type.stringValue : "text",
-          tm: f.tm ? f.tm.stringValue : "",
-          ts: f.ts ? Number(f.ts.integerValue) : 0,
-          status: "ok",
-          rep: (f.repName && f.repText) ? { name: f.repName.stringValue, text: f.repText.stringValue } : null
-        };
-      });
-
-      var failedLocal = localMsgs.filter(m => m.status === "err" || m.status === "sending");
-      localMsgs = serverList.concat(failedLocal);
-      localMsgs.sort((a, b) => a.ts - b.ts);
-      render();
-    } catch (e) {}
-  }
-
-  var lastHash = "";
-  function render() {
-    var hash = JSON.stringify(localMsgs.map(m => m.id + m.status));
-    if (hash === lastHash) return;
-    lastHash = hash;
-
-    var box = document.getElementById("msgs");
-    var isBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 80;
-    box.innerHTML = "";
-
-    localMsgs.forEach(function(m, idx) {
-      if (m.type === "ping") {
-        var p = document.createElement("div");
-        p.className = "ping-msg";
-        p.innerText = "PING! " + m.u;
-        box.appendChild(p);
-        return;
-      }
-
-      var isMe = (m.u === usr);
-      var div = document.createElement("div");
-      div.className = "msg " + (isMe ? "me" : "other");
-      div.onclick = function() { openMenu(idx); };
-
-      var html = "";
-      if (!isMe) html += '<div class="sender">' + esc(m.u) + '</div>';
-      if (m.rep) {
-        html += '<div class="q-box"><div class="q-name">' + esc(m.rep.name) + '</div><div>' + esc(m.rep.text) + '</div></div>';
-      }
-
-      if (m.type === "audio") {
-        html += '<audio controls src="' + m.t + '" onclick="event.stopPropagation()"></audio>';
-      } else {
-        html += '<div class="txt">' + esc(m.t) + '</div>';
-      }
-
-      var stIcon = "";
-      if (isMe) {
-        if (m.status === "ok") stIcon = '<span class="st-ok">✓</span>';
-        else if (m.status === "err") stIcon = '<span class="st-err">✕</span>';
-        else stIcon = '<span>⏳</span>';
-      }
-
-      html += '<div class="meta"><span>' + esc(m.tm) + '</span>' + stIcon + '</div>';
-      div.innerHTML = html;
-      box.appendChild(div);
-    });
-
-    if (isBottom) box.scrollTop = box.scrollHeight;
-  }
-
-  function esc(s) {
-    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-  }
-
-  function openMenu(idx) {
-    selMsg = localMsgs[idx];
-    if (!selMsg) return;
-    document.getElementById("delBtn").style.display = (selMsg.u === usr) ? "block" : "none";
-    document.getElementById("ctxMenu").style.display = "flex";
-  }
-
-  function closeMenu(e) {
-    if (e.target.id === "ctxMenu") {
-      document.getElementById("ctxMenu").style.display = "none";
-    }
-  }
-
-  function doReply() {
-    document.getElementById("ctxMenu").style.display = "none";
-    if (!selMsg) return;
-    replyData = {
-      name: selMsg.u,
-      text: selMsg.type === "audio" ? "🎤 رسالة صوتية" : selMsg.t
+function fixNum(s){
+  var a=["\u0660","\u0661","\u0662","\u0663","\u0664","\u0665","\u0666","\u0667","\u0668","\u0669"];
+  for(var i=0;i<10;i++){s=s.split(a[i]).join(i);}
+  return s.replace(/[^0-9]/g,"");
+}
+window.onload=function(){
+  var u=localStorage.getItem("cu"),r=localStorage.getItem("cr"),p=localStorage.getItem("cp");
+  if(u&&r&&p&&p.length===4){startApp(u,r,p);}
+};
+function autoGo(){
+  if(fixNum(document.getElementById("pIn").value).length===4){forceGo();}
+}
+function forceGo(){
+  var u=document.getElementById("uIn").value.trim();
+  var r=document.getElementById("rIn").value.trim();
+  var p=fixNum(document.getElementById("pIn").value);
+  if(p.length!==4){alert("أدخل رقم من 4 أرقام");return;}
+  if(!u)u="عضو";
+  if(!r)r="دردشة "+p;
+  localStorage.setItem("cu",u);localStorage.setItem("cr",r);localStorage.setItem("cp",p);
+  startApp(u,r,p);
+}
+function doLogout(){if(poll)clearInterval(poll);localStorage.clear();location.reload();}
+function clearLocal(){document.getElementById("msgs").innerHTML="";}
+function startApp(u,r,p){
+  usr=u;rmName=r;rm="room_"+p;
+  document.getElementById("login").style.display="none";
+  document.getElementById("roomTitle").innerText=rmName;
+  document.getElementById("userTitle").innerText=usr;
+  fetchMsgs();poll=setInterval(fetchMsgs,2500);
+}
+function nowTime(){
+  var d=new Date(),h=d.getHours(),m=d.getMinutes(),ap=h>=12?"م":"ص";
+  h=h%12||12;return h+":"+(m<10?"0"+m:m)+" "+ap;
+}
+async function postDoc(payload){
+  var res=await fetch(DB+rm,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:payload})});
+  if(!res.ok)throw new Error("Err");
+  return await res.json();
+}
+async function sendText(){
+  var inp=document.getElementById("txtIn"),t=inp.value.trim();
+  if(!t)return;inp.value="";
+  var tempId="tmp_"+Date.now(),ts=Date.now(),tm=nowTime();
+  var rep=replyData?{name:replyData.name,text:replyData.text}:null;
+  cancelReply();
+  var msgObj={id:tempId,docName:"",u:usr,t:t,type:"text",tm:tm,ts:ts,status:"sending",rep:rep};
+  localMsgs.push(msgObj);render();
+  try{
+    var f={u:{stringValue:usr},t:{stringValue:t},type:{stringValue:"text"},tm:{stringValue:tm},ts:{integerValue:String(ts)}};
+    if(rep){f.repName={stringValue:rep.name};f.repText={stringValue:rep.text};}
+    var data=await postDoc(f);msgObj.status="ok";msgObj.docName=data.name;render();
+  }catch(e){msgObj.status="err";render();}
+}
+async function sendPing(){
+  var ts=Date.now(),tm=nowTime();
+  try{await postDoc({u:{stringValue:usr},t:{stringValue:"PING!"},type:{stringValue:"ping"},tm:{stringValue:tm},ts:{integerValue:String(ts)}});fetchMsgs();}catch(e){}
+}
+async function toggleRec(){
+  var btn=document.getElementById("micBtn");
+  if(mediaRec&&mediaRec.state==="recording"){mediaRec.stop();clearInterval(recTimer);btn.classList.remove("mic-rec");btn.innerText="🎤";return;}
+  try{
+    var stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];
+    mediaRec=new MediaRecorder(stream);
+    mediaRec.ondataavailable=function(e){if(e.data.size>0)chunks.push(e.data);};
+    mediaRec.onstop=function(){
+      stream.getTracks().forEach(tr=>tr.stop());
+      var blob=new Blob(chunks,{type:"audio/webm"}),reader=new FileReader();
+      reader.onloadend=function(){sendAudio(reader.result);};reader.readAsDataURL(blob);
     };
-    document.getElementById("repName").innerText = "الرد على " + replyData.name;
-    document.getElementById("repText").innerText = replyData.text;
-    document.getElementById("replyBar").style.display = "flex";
-    document.getElementById("txtIn").focus();
-  }
-
-  function cancelReply() {
-    replyData = null;
-    document.getElementById("replyBar").style.display = "none";
-  }
-
-  function doCopy() {
-    document.getElementById("ctxMenu").style.display = "none";
-    if (!selMsg || selMsg.type === "audio") return;
-    navigator.clipboard.writeText(selMsg.t);
-    var t = document.getElementById("toast");
-    t.style.opacity = "1";
-    setTimeout(() => { t.style.opacity = "0"; }, 1500);
-  }
-
-  async function doDelete() {
-    document.getElementById("ctxMenu").style.display = "none";
-    if (!selMsg) return;
-    var target = selMsg;
-    localMsgs = localMsgs.filter(m => m.id !== target.id);
-    lastHash = "";
-    render();
-    if (target.docName) {
-      try {
-        await fetch(P1 + P2 + target.docName, { method: "DELETE" });
-      } catch (e) {}
+    mediaRec.start();recSec=0;btn.classList.add("mic-rec");btn.innerText="50";
+    recTimer=setInterval(function(){recSec++;btn.innerText=(50-recSec);if(recSec>=50)toggleRec();},1000);
+  }catch(e){alert("يرجى السماح بالميكروفون");}
+}
+async function sendAudio(b64){
+  var tempId="tmp_"+Date.now(),ts=Date.now(),tm=nowTime();
+  var msgObj={id:tempId,docName:"",u:usr,t:b64,type:"audio",tm:tm,ts:ts,status:"sending"};
+  localMsgs.push(msgObj);render();
+  try{
+    var data=await postDoc({u:{stringValue:usr},t:{stringValue:b64},type:{stringValue:"audio"},tm:{stringValue:tm},ts:{integerValue:String(ts)}});
+    msgObj.status="ok";msgObj.docName=data.name;render();
+  }catch(e){msgObj.status="err";render();}
+}
+async function fetchMsgs(){
+  try{
+    var res=await fetch(DB+rm+"?pageSize=50");if(!res.ok)return;
+    var data=await res.json();if(!data.documents)return;
+    var serverList=data.documents.map(function(d){
+      var f=d.fields||{};
+      return{id:d.name,docName:d.name,u:f.u?f.u.stringValue:"",t:f.t?f.t.stringValue:"",type:f.type?f.type.stringValue:"text",tm:f.tm?f.tm.stringValue:"",ts:f.ts?Number(f.ts.integerValue):0,status:"ok",rep:(f.repName&&f.repText)?{name:f.repName.stringValue,text:f.repText.stringValue}:null};
+    });
+    var failedLocal=localMsgs.filter(m=>m.status==="err"||m.status==="sending");
+    localMsgs=serverList.concat(failedLocal);localMsgs.sort((a,b)=>a.ts-b.ts);render();
+  }catch(e){}
+}
+function render(){
+  var hash=JSON.stringify(localMsgs.map(m=>m.id+m.status));if(hash===lastHash)return;lastHash=hash;
+  var box=document.getElementById("msgs"),isBottom=box.scrollHeight-box.scrollTop<=box.clientHeight+80;
+  box.innerHTML="";
+  localMsgs.forEach(function(m,idx){
+    if(m.type==="ping"){var p=document.createElement("div");p.className="ping-msg";p.innerText="PING! "+m.u;box.appendChild(p);return;}
+    var isMe=(m.u===usr),div=document.createElement("div");
+    div.className="msg "+(isMe?"me":"other");div.onclick=function(){openMenu(idx);};
+    var html="";
+    if(!isMe)html+='<div class="sender">'+esc(m.u)+'</div>';
+    if(m.rep)html+='<div class="q-box"><div class="q-name">'+esc(m.rep.name)+'</div><div>'+esc(m.rep.text)+'</div></div>';
+    if(m.type==="audio")html+='<audio controls src="'+m.t+'" onclick="event.stopPropagation()"></audio>';
+    else html+='<div class="txt">'+esc(m.t)+'</div>';
+    var stIcon="";
+    if(isMe){
+      if(m.status==="ok")stIcon='<span class="st-ok">✓</span>';
+      else if(m.status==="err")stIcon='<span class="st-err">✕</span>';
+      else stIcon='<span>⏳</span>';
     }
-  }
+    html+='<div class="meta"><span>'+esc(m.tm)+'</span>'+stIcon+'</div>';
+    div.innerHTML=html;box.appendChild(div);
+  });
+  if(isBottom)box.scrollTop=box.scrollHeight;
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function openMenu(idx){
+  selMsg=localMsgs[idx];if(!selMsg)return;
+  document.getElementById("delBtn").style.display=(selMsg.u===usr)?"block":"none";
+  document.getElementById("ctxMenu").style.display="flex";
+}
+function closeMenu(e){if(e.target.id==="ctxMenu")document.getElementById("ctxMenu").style.display="none";}
+function doReply(){
+  document.getElementById("ctxMenu").style.display="none";if(!selMsg)return;
+  replyData={name:selMsg.u,text:selMsg.type==="audio"?"🎤 رسالة صوتية":selMsg.t};
+  document.getElementById("repName").innerText="الرد على "+replyData.name;
+  document.getElementById("repText").innerText=replyData.text;
+  document.getElementById("replyBar").style.display="flex";document.getElementById("txtIn").focus();
+}
+function cancelReply(){replyData=null;document.getElementById("replyBar").style.display="none";}
+function doCopy(){
+  document.getElementById("ctxMenu").style.display="none";if(!selMsg||selMsg.type==="audio")return;
+  navigator.clipboard.writeText(selMsg.t);var t=document.getElementById("toast");t.style.opacity="1";
+  setTimeout(()=>{t.style.opacity="0";},1500);
+}
+async function doDelete(){
+  document.getElementById("ctxMenu").style.display="none";if(!selMsg)return;
+  var target=selMsg;localMsgs=localMsgs.filter(m=>m.id!==target.id);lastHash="";render();
+  if(target.docName){try{await fetch(_0x1+target.docName,{method:"DELETE"});}catch(e){}}
+}
 </script>
 </body>
 </html>
