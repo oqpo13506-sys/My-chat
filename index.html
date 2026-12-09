@@ -20,7 +20,8 @@ body{background:#0b1116;color:#e9edef;height:100dvh;display:flex;flex-direction:
 .hdr-btns{display:flex;gap:10px}
 .cbtn{width:38px;height:38px;border-radius:50%;border:1px solid #263542;background:#18232d;color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 #msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
-.msg{max-width:78%;padding:10px 14px;border-radius:16px;position:relative;word-wrap:break-word;cursor:pointer;user-select:none}
+.msg,.msg *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.msg{max-width:78%;padding:10px 14px;border-radius:16px;position:relative;word-wrap:break-word;cursor:pointer}
 .me{align-self:flex-start;background:#0d3b46;border:1px solid #00bcd4;border-bottom-right-radius:4px}
 .other{align-self:flex-end;background:#18232d;border:1px solid #2b3c4b;border-bottom-left-radius:4px}
 .sender{font-size:11px;color:#00e5ff;margin-bottom:4px;font-weight:bold}
@@ -98,7 +99,7 @@ audio{height:34px;max-width:210px;margin-top:4px}
 <script>
 var _0x1 = atob("aHR0cHM6Ly9maXJlc3RvcmUuZ29vZ2xlYXBpcy5jb20vdjEv");
 var DB = _0x1 + "projects/my-chat-3d9fe/databases/(default)/documents/";
-var usr="",rm="",rmName="",poll=null,localMsgs=[],selMsg=null,replyData=null,mediaRec=null,chunks=[],recTimer=null,recSec=0,lastHash="";
+var usr="",rm="",rmName="",poll=null,localMsgs=[],selMsg=null,replyData=null,mediaRec=null,chunks=[],recTimer=null,recSec=0,lastHash="",pressTimer=null;
 
 function fixNum(s){
   var a=["\u0660","\u0661","\u0662","\u0663","\u0664","\u0665","\u0666","\u0667","\u0668","\u0669"];
@@ -163,14 +164,16 @@ async function toggleRec(){
   if(mediaRec&&mediaRec.state==="recording"){mediaRec.stop();clearInterval(recTimer);btn.classList.remove("mic-rec");btn.innerText="🎤";return;}
   try{
     var stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];
-    mediaRec=new MediaRecorder(stream);
-    mediaRec.ondataavailable=function(e){if(e.data.size>0)chunks.push(e.data);};
+    var mime=MediaRecorder.isTypeSupported("audio/mp4")?"audio/mp4":(MediaRecorder.isTypeSupported("audio/webm")?"audio/webm":"");
+    mediaRec=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
+    mediaRec.ondataavailable=function(e){if(e.data&&e.data.size>0)chunks.push(e.data);};
     mediaRec.onstop=function(){
       stream.getTracks().forEach(tr=>tr.stop());
-      var blob=new Blob(chunks,{type:"audio/webm"}),reader=new FileReader();
+      var realType=mediaRec.mimeType||mime||"audio/mp4";
+      var blob=new Blob(chunks,{type:realType}),reader=new FileReader();
       reader.onloadend=function(){sendAudio(reader.result);};reader.readAsDataURL(blob);
     };
-    mediaRec.start();recSec=0;btn.classList.add("mic-rec");btn.innerText="50";
+    mediaRec.start(250);recSec=0;btn.classList.add("mic-rec");btn.innerText="50";
     recTimer=setInterval(function(){recSec++;btn.innerText=(50-recSec);if(recSec>=50)toggleRec();},1000);
   }catch(e){alert("يرجى السماح بالميكروفون");}
 }
@@ -202,11 +205,16 @@ function render(){
   localMsgs.forEach(function(m,idx){
     if(m.type==="ping"){var p=document.createElement("div");p.className="ping-msg";p.innerText="PING! "+m.u;box.appendChild(p);return;}
     var isMe=(m.u===usr),div=document.createElement("div");
-    div.className="msg "+(isMe?"me":"other");div.onclick=function(){openMenu(idx);};
+    div.className="msg "+(isMe?"me":"other");
+    div.onclick=function(){openMenu(idx);};
+    div.oncontextmenu=function(e){e.preventDefault();openMenu(idx);};
+    div.ontouchstart=function(){pressTimer=setTimeout(function(){openMenu(idx);},350);};
+    div.ontouchend=function(){clearTimeout(pressTimer);};
+    div.ontouchmove=function(){clearTimeout(pressTimer);};
     var html="";
     if(!isMe)html+='<div class="sender">'+esc(m.u)+'</div>';
     if(m.rep)html+='<div class="q-box"><div class="q-name">'+esc(m.rep.name)+'</div><div>'+esc(m.rep.text)+'</div></div>';
-    if(m.type==="audio")html+='<audio controls src="'+m.t+'" onclick="event.stopPropagation()"></audio>';
+    if(m.type==="audio")html+='<audio controls playsinline src="'+m.t+'" onclick="event.stopPropagation()" ontouchstart="event.stopPropagation()"></audio>';
     else html+='<div class="txt">'+esc(m.t)+'</div>';
     var stIcon="";
     if(isMe){
@@ -236,7 +244,8 @@ function doReply(){
 function cancelReply(){replyData=null;document.getElementById("replyBar").style.display="none";}
 function doCopy(){
   document.getElementById("ctxMenu").style.display="none";if(!selMsg||selMsg.type==="audio")return;
-  navigator.clipboard.writeText(selMsg.t);var t=document.getElementById("toast");t.style.opacity="1";
+  if(navigator.clipboard){navigator.clipboard.writeText(selMsg.t);}
+  var t=document.getElementById("toast");t.style.opacity="1";
   setTimeout(()=>{t.style.opacity="0";},1500);
 }
 async function doDelete(){
