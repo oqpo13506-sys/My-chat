@@ -23,11 +23,12 @@
   .me { background: #0e3a47; border: 1px solid #00f2fe; align-self: flex-end; }
   .snd { font-size: 11px; color: #00f2fe; margin-bottom: 3px; font-weight: bold; }
   .ft { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 4px; font-size: 10px; color: #8b949e; }
-  .del { color: #ff7b72; font-size: 14px; cursor: pointer; }
-  .ping { align-self: center; background: rgba(255,166,0,0.15); border: 1px solid #ffa600; color: #ffa600; padding: 8px 16px; border-radius: 20px; font-size: 13px; }
+  .del { color: #ff7b72; font-size: 14px; cursor: pointer; font-weight: bold; padding: 0 4px; }
+  .ping { align-self: center; background: rgba(255,166,0,0.18); border: 1px solid #ffa600; color: #ffa600; padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: bold; }
   #recBar { display: none; background: rgba(218,54,51,0.2); color: #ff7b72; text-align: center; padding: 6px; font-size: 13px; }
   .bar { padding: 10px 12px; background: #161b22; border-top: 1px solid #30363d; display: flex; align-items: center; gap: 8px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
   .ibtn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #30363d; background: #0d1117; color: #fff; font-size: 18px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; cursor: pointer; }
+  .pbtn { padding: 0 12px; height: 42px; border-radius: 21px; border: 1px solid #ffa600; background: rgba(255,166,0,0.15); color: #ffa600; font-weight: bold; font-size: 13px; letter-spacing: 1px; flex-shrink: 0; cursor: pointer; }
   .rec { background: #da3633; border-color: #ff7b72; }
   #txt { margin: 0; border-radius: 20px; padding: 10px 16px; }
   audio { height: 34px; max-width: 210px; margin-top: 4px; }
@@ -43,7 +44,7 @@
     <label>&#1575;&#1587;&#1605; &#1575;&#1604;&#1594;&#1585;&#1601;&#1577;</label>
     <input type="text" id="rIn" placeholder="...">
     <label>&#1585;&#1602;&#1605; &#1575;&#1604;&#1594;&#1585;&#1601;&#1577; (4 &#1571;&#1585;&#1602;&#1575;&#1605; - &#1610;&#1601;&#1578;&#1581; &#1578;&#1604;&#1602;&#1575;&#1574;&#1610;&#1575;&#1611;)</label>
-    <input type="tel" id="pIn" maxlength="4" placeholder="1234" oninput="autoGo()">
+    <input type="tel" id="pIn" maxlength="4" placeholder="••••" oninput="autoGo()">
   </div>
 </div>
 
@@ -61,13 +62,12 @@
   <div id="msgs"></div>
   <div id="recBar">&#128308; <span id="tmr">0:00</span> / 0:50</div>
   <div class="bar">
-    <button type="button" class="ibtn" onclick="doPing()" style="border-color:#ffa600; color:#ffa600;">&#128276;</button>
+    <button type="button" class="pbtn" onclick="doPing()">PING</button>
     <button type="button" class="ibtn" id="mic" onclick="doMic()">&#127908;</button>
     <input type="text" id="txt" placeholder="..." onkeypress="if(event.key==='Enter') doSend()">
     <button type="button" class="ibtn" onclick="doSend()" style="background:#00f2fe; color:#000; border:none;">&#10148;</button>
   </div>
 </div>
-
 <script>
 var P1 = "https:" + "//";
 var P2 = "https://googleapis.com" + "/v1/";
@@ -107,9 +107,12 @@ function startApp(u, r, p) {
   document.getElementById("chat").style.display = "flex";
   document.getElementById("rTitle").textContent = r;
   document.getElementById("mList").textContent = u;
+  if ("Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission();
+  }
   saveMeta(r, u);
   getMsgs();
-  poll = setInterval(getMsgs, 2500);
+  poll = setInterval(getMsgs, 2000);
 }
 
 function saveMeta(r, u) {
@@ -135,13 +138,30 @@ function saveMeta(r, u) {
 }
 
 function sendDoc(tp, ct) {
+  var box = document.getElementById("msgs");
+  var temp = document.createElement("div");
+  if (tp === "ping") {
+    temp.className = "ping";
+    temp.textContent = ct;
+  } else {
+    temp.className = "msg me";
+    temp.innerHTML = (tp === "audio" ? "<div>...</div>" : "<div>" + ct + "</div>");
+  }
+  box.appendChild(temp);
+  box.scrollTop = box.scrollHeight;
+
   fetch(DB + "/" + rm, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ fields: { sender: { stringValue: usr }, type: { stringValue: tp }, content: { stringValue: ct }, ts: { integerValue: String(Date.now()) } } })
   }).then(function(res) {
-    if (!res.ok) alert("Error");
-    else getMsgs();
+    if (!res.ok) {
+      res.text().then(function(t) { alert("Server Error: " + t); });
+    } else {
+      getMsgs();
+    }
+  }).catch(function(err) {
+    alert("Network Error: " + err.message);
   });
 }
 
@@ -152,7 +172,10 @@ function doSend() {
 }
 
 function doPing() {
-  sendDoc("ping", "PING: " + usr);
+  if ("Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission();
+  }
+  sendDoc("ping", "PING! " + usr);
 }
 
 function delMsg(id) {
@@ -188,7 +211,9 @@ function getMsgs() {
     box.innerHTML = "";
     docs.forEach(function(d) {
       var f = d.fields, id = d.name, s = f.sender.stringValue, tp = f.type.stringValue, ct = f.content.stringValue, ts = Number(f.ts.integerValue), me = (s === usr);
-      if (!seen[id] && !first && !me && tp === "ping") beep();
+      if (!seen[id] && !first && !me && tp === "ping") {
+        notifyPing(s);
+      }
       seen[id] = true;
       if (tp === "ping") {
         var dv = document.createElement("div");
@@ -200,7 +225,7 @@ function getMsgs() {
         dv.className = "msg " + (me ? "me" : "other");
         var tm = new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
         var bd = (tp === "audio") ? '<audio controls src="' + ct + '"></audio>' : "<div>" + ct + "</div>";
-                var dl = me ? '<span class="del" onclick="delMsg(\'' + id + '\')">X</span>' : "";
+        var dl = me ? '<span class="del" onclick="delMsg(\'' + id + '\')">X</span>' : "";
         dv.innerHTML = (!me ? '<div class="snd">' + s + "</div>" : "") + bd + '<div class="ft"><span>' + tm + "</span>" + dl + "</div>";
         box.appendChild(dv);
       }
@@ -239,10 +264,23 @@ function doMic() {
   }
 }
 
-function beep() {
+function notifyPing(senderName) {
   try {
-    var c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator();
-    o.frequency.value = 880; o.connect(c.destination); o.start(); o.stop(c.currentTime + 0.25);
+    var c = new (window.AudioContext || window.webkitAudioContext)();
+    var o = c.createOscillator();
+    o.type = "sine";
+    o.frequency.value = 880;
+    o.connect(c.destination);
+    o.start();
+    o.stop(c.currentTime + 0.35);
+  } catch (e) {}
+  try {
+    if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
+  } catch (e) {}
+  try {
+    if ("Notification" in window && Notification.permission === "granted") {
+      new Notification("PING!", { body: "PING from " + senderName });
+    }
   } catch (e) {}
 }
 
@@ -251,4 +289,3 @@ if (su && sr && sp) startApp(su, sr, sp);
 </script>
 </body>
 </html>
-
