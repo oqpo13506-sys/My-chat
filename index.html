@@ -1,4 +1,12 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Majlisna"><title>Majlisna</title>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Majlisna">
+<title>Majlisna</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
   body { background: #0d1117; color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
@@ -35,32 +43,66 @@
   <div id="login-screen">
     <div class="logo-box">&#128172;</div>
     <h1>&#1583;&#1585;&#1583;&#1588;&#1577; &#1582;&#1575;&#1589;&#1577;</h1>
-    <p class="sub">&#1583;&#1582;&#1608;&#1604; &#1601;&#1608;&#1585;&#1610; &#1608;&#1605;&#1576;&#1575;&#1588;&#1585; &#1604;&#1605;&#1580;&#1605;&#1608;&#1593;&#1578;&#1603;</p>
+    <p class="sub">&#1571;&#1583;&#1582;&#1604; &#1575;&#1587;&#1605;&#1603; &#1608;&#1571;&#1610; &#1585;&#1602;&#1605; &#1594;&#1585;&#1601;&#1577; (4 &#1571;&#1585;&#1602;&#1575;&#1605;)</p>
     <div class="card">
       <label>&#1575;&#1604;&#1575;&#1587;&#1605; &#1575;&#1604;&#1605;&#1587;&#1578;&#1593;&#1575;&#1585;</label>
       <input type="text" id="username-input" placeholder="...">
-      <label>&#1585;&#1605;&#1586; &#1575;&#1604;&#1594;&#1585;&#1601;&#1577; (4 &#1571;&#1585;&#1602;&#1575;&#1605;)</label>
-      <input type="password" id="room-pin" maxlength="4" inputmode="numeric" placeholder="••••">
-      <button type="button" class="btn-primary" id="login-btn">&#1583;&#1582;&#1608;&#1604; &#1587;&#1585;&#1610;&#1593;</button>
+      <label>&#1585;&#1602;&#1605; &#1575;&#1604;&#1594;&#1585;&#1601;&#1577; (4 &#1571;&#1585;&#1602;&#1575;&#1605;)</label>
+      <input type="tel" id="room-pin" maxlength="4" placeholder="1234">
+      <button type="button" class="btn-primary" onclick="enterRoom()">&#1583;&#1582;&#1608;&#1604; &#1587;&#1585;&#1610;&#1593;</button>
     </div>
   </div>
 
   <div id="chat-screen">
     <header>
       <div>
-        <div class="header-title">&#1605;&#1580;&#1604;&#1587; &#1575;&#1604;&#1605;&#1580;&#1605;&#1608;&#1593;&#1577;</div>
+        <div class="header-title" id="room-title">&#1605;&#1580;&#1604;&#1587; &#1575;&#1604;&#1605;&#1580;&#1605;&#1608;&#1593;&#1577;</div>
         <div class="online-badge"><span class="dot"></span> &#1605;&#1578;&#1589;&#1604;</div>
       </div>
-      <button type="button" class="icon-btn" id="logout-btn" style="width:36px; height:36px; font-size:14px;">&#128682;</button>
+      <button type="button" class="icon-btn" onclick="exitRoom()" style="width:36px; height:36px; font-size:14px;">&#128682;</button>
     </header>
     <div id="messages"></div>
     <div class="input-bar">
-      <button type="button" class="icon-btn ping" id="ping-btn">&#128276;</button>
-      <button type="button" class="icon-btn" id="mic-btn">&#127908;</button>
-      <input type="text" id="msg-input" placeholder="...">
-      <button type="button" class="icon-btn" id="send-btn" style="background:#00f2fe; color:#000; border:none;">&#10148;</button>
+      <button type="button" class="icon-btn ping" onclick="sendPing()">&#128276;</button>
+      <button type="button" class="icon-btn" id="mic-btn" onclick="toggleMic()">&#127908;</button>
+      <input type="text" id="msg-input" placeholder="..." onkeypress="if(event.key==='Enter') sendMsg()">
+      <button type="button" class="icon-btn" onclick="sendMsg()" style="background:#00f2fe; color:#000; border:none;">&#10148;</button>
     </div>
   </div>
+
+  <script>
+    function toEnNum(s) {
+      return s.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    }
+
+    window.enterRoom = function() {
+      const name = document.getElementById("username-input").value.trim();
+      const pin = toEnNum(document.getElementById("room-pin").value.trim());
+      if (!name) { alert("يرجى كتابة الاسم المستعار"); return; }
+      if (pin.length < 4) { alert("يرجى إدخال 4 أرقام للغرفة"); return; }
+      localStorage.setItem("chat_user", name);
+      localStorage.setItem("chat_pin", pin);
+      openChatUI(name, pin);
+    };
+
+    window.exitRoom = function() {
+      localStorage.clear();
+      location.reload();
+    };
+
+    window.openChatUI = function(name, pin) {
+      document.getElementById("login-screen").style.display = "none";
+      document.getElementById("chat-screen").style.display = "flex";
+      document.getElementById("room-title").textContent = "غرفة #" + pin;
+      if (window.startFirebaseChat) window.startFirebaseChat(name, pin);
+    };
+
+    window.onload = function() {
+      const savedName = localStorage.getItem("chat_user");
+      const savedPin = localStorage.getItem("chat_pin");
+      if (savedName && savedPin) openChatUI(savedName, savedPin);
+    };
+  </script>
 
   <script type="module">
     import { initializeApp } from "https://gstatic.com";
@@ -77,85 +119,50 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const SECRET_PIN = "1234"; 
+    let currentUser = "", currentRoom = "", mediaRecorder, audioChunks = [], isRecording = false, recordTimeout, isFirstLoad = true;
 
-    let currentUser = localStorage.getItem("chat_user") || "";
-    let mediaRecorder, audioChunks = [], isRecording = false, recordTimeout, isFirstLoad = true;
-
-    function convertArabicNumbers(str) {
-      return str.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-    }
-
-    function showChat() {
-      document.getElementById("login-screen").style.display = "none";
-      document.getElementById("chat-screen").style.display = "flex";
-      listenToMessages();
-    }
-
-    if (currentUser && localStorage.getItem("chat_pin") === SECRET_PIN) showChat();
-
-    document.getElementById("login-btn").addEventListener("click", () => {
-      const name = document.getElementById("username-input").value.trim();
-      const rawPin = document.getElementById("room-pin").value.trim();
-      const pin = convertArabicNumbers(rawPin);
-      if (!name) return alert("اكتب الاسم المستعار");
-      if (pin !== SECRET_PIN) return alert("رمز الغرفة غير صحيح (1234)");
+    window.startFirebaseChat = function(name, pin) {
       currentUser = name;
-      localStorage.setItem("chat_user", name);
-      localStorage.setItem("chat_pin", pin);
-      showChat();
-    });
+      currentRoom = "room_" + pin;
+      const q = query(collection(db, currentRoom), orderBy("timestamp", "asc"), limit(100));
+      onSnapshot(q, (snapshot) => {
+        const box = document.getElementById("messages");
+        box.innerHTML = "";
+        snapshot.forEach((doc) => {
+          const data = doc.data();
+          const isMe = data.sender === currentUser;
+          if (data.type === "ping") {
+            const div = document.createElement("div");
+            div.className = "ping-alert";
+            div.textContent = data.content;
+            box.appendChild(div);
+            if (!isFirstLoad && !isMe) playPingSound();
+          } else {
+            const div = document.createElement("div");
+            div.className = `msg ${isMe ? "me" : "other"}`;
+            const time = data.timestamp ? new Date(data.timestamp.toDate()).toLocaleTimeString('ar-SA', {hour: '2-digit', minute:'2-digit'}) : "";
+            let bodyHtml = data.type === "audio" ? `<audio controls src="${data.content}"></audio>` : `<div>${data.content}</div>`;
+            div.innerHTML = `${!isMe ? `<div class="msg-sender">${data.sender}</div>` : ""}${bodyHtml}<div class="msg-time">${time}</div>`;
+            box.appendChild(div);
+          }
+        });
+        box.scrollTop = box.scrollHeight;
+        isFirstLoad = false;
+      });
+    };
 
-    document.getElementById("logout-btn").addEventListener("click", () => {
-      localStorage.clear();
-      location.reload();
-    });
-
-    async function sendText() {
+    window.sendMsg = async function() {
       const input = document.getElementById("msg-input");
       const text = input.value.trim();
-      if (!text) return;
+      if (!text || !currentRoom) return;
       input.value = "";
-      await addDoc(collection(db, "messages"), { sender: currentUser, type: "text", content: text, timestamp: serverTimestamp() });
-    }
+      await addDoc(collection(db, currentRoom), { sender: currentUser, type: "text", content: text, timestamp: serverTimestamp() });
+    };
 
-    document.getElementById("send-btn").addEventListener("click", sendText);
-    document.getElementById("msg-input").addEventListener("keypress", e => { if (e.key === "Enter") sendText(); });
+    window.sendPing = async function() {
+      if (!currentRoom) return;
+      await addDoc(collection(db, currentRoom), { sender: currentUser, type: "ping", content: `🔔 ${currentUser} أرسل تنبيه بنق (Ping)!`, timestamp: serverTimestamp() });
+    };
 
-    document.getElementById("ping-btn").addEventListener("click", async () => {
-      await addDoc(collection(db, "messages"), { sender: currentUser, type: "ping", content: `🔔 ${currentUser} أرسل تنبيه بنق (Ping)!`, timestamp: serverTimestamp() });
-    });
-
-    document.getElementById("mic-btn").addEventListener("click", async () => {
+    window.toggleMic = async function() {
       const micBtn = document.getElementById("mic-btn");
-      if (!isRecording) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          mediaRecorder = new MediaRecorder(stream);
-          audioChunks = [];
-          mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-          mediaRecorder.onstop = async () => {
-            stream.getTracks().forEach(track => track.stop());
-            const audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/mp4' });
-            const reader = new FileReader();
-            reader.readAsDataURL(audioBlob);
-            reader.onloadend = async () => {
-              if (reader.result.length > 900000) return alert("المقطع طويل جداً (الحد 15 ثانية)");
-              await addDoc(collection(db, "messages"), { sender: currentUser, type: "audio", content: reader.result, timestamp: serverTimestamp() });
-            };
-          };
-          mediaRecorder.start();
-          isRecording = true;
-          micBtn.classList.add("recording");
-          recordTimeout = setTimeout(() => { if (isRecording) micBtn.click(); }, 15000);
-        } catch (err) { alert("يرجى السماح بالمايكروفون"); }
-      } else {
-        clearTimeout(recordTimeout);
-        mediaRecorder.stop();
-        isRecording = false;
-        micBtn.classList.remove("recording");
-      }
-    });
-
-    function playPingSound() {
-      try {
