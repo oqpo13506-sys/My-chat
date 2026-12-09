@@ -15,6 +15,7 @@
   label { display: block; font-size: 12px; color: #8b949e; margin-bottom: 6px; }
   input { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #30363d; background: #0d1117; color: #fff; font-size: 16px; margin-bottom: 14px; outline: none; }
   .btn { width: 100%; padding: 15px; border-radius: 12px; border: none; background: linear-gradient(90deg, #00f2fe, #4facfe); color: #000; font-weight: bold; font-size: 16px; text-align: center; cursor: pointer; display: block; }
+  #sysStatus { text-align: center; font-size: 12px; color: #8b949e; margin-top: 12px; }
   #chat { display: none; flex-direction: column; height: 100dvh; }
   header { padding: 12px 16px; background: #161b22; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; align-items: center; padding-top: max(14px, env(safe-area-inset-top)); }
   #rTitle { font-weight: bold; font-size: 17px; color: #00f2fe; }
@@ -46,8 +47,9 @@
     <label>&#1575;&#1587;&#1605; &#1575;&#1604;&#1594;&#1585;&#1601;&#1577;</label>
     <input type="text" id="rIn" placeholder="...">
     <label>&#1585;&#1602;&#1605; &#1575;&#1604;&#1594;&#1585;&#1601;&#1577; (4 &#1571;&#1585;&#1602;&#1575;&#1605;)</label>
-    <input type="password" id="pIn" maxlength="4" inputmode="numeric" placeholder="••••" oninput="checkAuto()">
+    <input type="password" id="pIn" maxlength="4" inputmode="numeric" placeholder="••••">
     <button type="button" class="btn" onclick="doLogin()">&#1583;&#1582;&#1608;&#1604; &#1587;&#1585;&#1610;&#1593;</button>
+    <div id="sysStatus">&#1580;&#1575;&#1585;&#1610; &#1575;&#1604;&#1578;&#1581;&#1605;&#1610;&#1604;...</div>
   </div>
 </div>
 
@@ -73,34 +75,22 @@
 </div>
 
 <script>
-const H1 = "https://";
-const H2 = "https://googleapis.com";
-const DB = H1 + H2 + "projects/my-chat-3d9fe/databases/(default)/documents";
-let usr = "", rm = "", poll = null, seen = new Set(), first = true, mr, chunks = [], isRec = false, iv, sec = 0, locked = false;
+const ROOT = "https://" + "firestore" + ".googleapis" + ".com/v1/";
+const DB = ROOT + "projects/my-chat-3d9fe/databases/(default)/documents";
+let usr = "", rm = "", poll = null, seen = new Set(), first = true, mr, chunks = [], isRec = false, iv, sec = 0;
 
 function toEn(s) {
-  return s.replace(/[٠-٩]/g, function(d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); });
+  return s.replace(/[٠-٩]/g, function(d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
+          .replace(/[۰-۹]/g, function(d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); });
 }
 
-window.checkAuto = function() {
-  const u = document.getElementById("uIn").value.trim();
-  const r = document.getElementById("rIn").value.trim();
-  const p = toEn(document.getElementById("pIn").value.trim());
-  if (u && r && p.length === 4) {
-    document.getElementById("pIn").blur();
-    window.doLogin();
-  }
-};
-
 window.doLogin = function() {
-  if (locked) return;
   const u = document.getElementById("uIn").value.trim();
   const r = document.getElementById("rIn").value.trim();
   const p = toEn(document.getElementById("pIn").value.trim());
   if (!u) return alert("اكتب اسمك المستعار");
   if (!r) return alert("اكتب اسم الغرفة");
   if (p.length < 4) return alert("اكتب 4 أرقام للغرفة");
-  locked = true;
   localStorage.setItem("cu", u);
   localStorage.setItem("cr", r);
   localStorage.setItem("cp", p);
@@ -175,7 +165,7 @@ window.doPing = function() {
 
 window.delMsg = async function(id) {
   if (confirm("حذف رسالتك من عند الجميع؟")) {
-    await fetch(H1 + H2 + id, { method: "DELETE" });
+    await fetch(ROOT + id, { method: "DELETE" });
     await loadMsgs();
   }
 };
@@ -187,7 +177,7 @@ window.doClear = async function() {
       const d = await r.json();
       if (d.documents) {
         for (let i = 0; i < d.documents.length; i++) {
-          await fetch(H1 + H2 + d.documents[i].name, { method: "DELETE" });
+          await fetch(ROOT + d.documents[i].name, { method: "DELETE" });
         }
       }
       await loadMsgs();
@@ -203,3 +193,4 @@ async function loadMsgs() {
       if (md.fields) {
         if (md.fields.title && md.fields.title.stringValue) document.getElementById("rTitle").textContent = md.fields.title.stringValue;
         if (md.fields.members && md.fields.members.arrayValue && md.fields.members.arrayValue.values) {
+          const l = md.fields.members.arrayValue.values.map(function(v) { return v.stringValue; });
