@@ -1,349 +1,457 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>دردشة خاصة</title>
-    <style>
-        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { margin: 0; padding: 0; background-color: #121212; color: #ffffff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-        
-        /* شاشة الدخول */
-        #login-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; padding: 20px; text-align: center; }
-        .login-box { background: #1e1e1e; padding: 25px; border-radius: 20px; width: 100%; max-width: 360px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
-        .login-box h2 { margin-top: 0; color: #0a84ff; }
-        input { width: 100%; padding: 14px; margin: 8px 0; border-radius: 12px; border: 1px solid #333; background: #2c2c2e; color: white; font-size: 16px; text-align: center; outline: none; }
-        input:focus { border-color: #0a84ff; }
-        button { width: 100%; padding: 14px; margin-top: 12px; border-radius: 12px; border: none; background: #0a84ff; color: white; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; }
-        button:active { transform: scale(0.98); }
-        .settings-btn { background: transparent; border: 1px solid #444; color: #aaa; margin-top: 15px; font-size: 14px; padding: 10px; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0d1117" />
+  <title>دردشتي الخاصة</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --card-2: #1f2630;
+      --border: #30363d;
+      --text: #f0f6fc;
+      --muted: #8b949e;
+      --primary: #2ea043;
+      --accent: #3b82f6;
+      --danger: #da3633;
+      --warn: #d29922;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
+    .screen { display: none; flex-direction: column; width: 100%; height: 100dvh; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+    .screen.active { display: flex; }
 
-        /* شاشة الإعدادات (إدارة الغرف) */
-        #admin-screen { display: none; flex-direction: column; height: 100%; padding: 20px; background: #121212; }
-        .admin-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 15px; border-bottom: 1px solid #333; }
-        .admin-header h2 { margin: 0; color: #0a84ff; font-size: 20px; }
-        .close-admin { width: auto; padding: 8px 16px; margin: 0; background: #333; font-size: 14px; }
-        .rooms-list { flex: 1; overflow-y: auto; margin-top: 15px; display: flex; flex-direction: column; gap: 10px; }
-        .room-card { background: #1e1e1e; padding: 15px; border-radius: 14px; border: 1px solid #2c2c2e; }
-        .room-card-info { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: bold; }
-        .room-actions { display: flex; gap: 8px; }
-        .btn-spy { background: #30d158; color: #000; padding: 10px; margin: 0; font-size: 13px; flex: 1; }
-        .btn-del-room { background: #ff453a; color: #fff; padding: 10px; margin: 0; font-size: 13px; flex: 1; }
+    /* الشريط العلوي */
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border); gap: 8px; flex-shrink: 0; }
+    .topbar-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dot-live { width: 9px; height: 9px; border-radius: 50%; background: var(--primary); display: inline-block; flex-shrink: 0; }
+    .btn-sm { background: var(--card-2); color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .btn-danger { background: rgba(218,54,51,0.18); color: #ff7b72; border-color: rgba(218,54,51,0.4); }
 
-        /* شاشة الدردشة */
-        #chat-screen { display: none; flex-direction: column; height: 100%; }
-        .chat-header { background: #1e1e1e; padding: 10px 15px; border-bottom: 1px solid #2c2c2e; }
-        .header-top { display: flex; justify-content: space-between; align-items: center; }
-        .room-title { font-weight: bold; font-size: 17px; color: #0a84ff; }
-        .room-code-badge { background: #2c2c2e; padding: 3px 8px; border-radius: 8px; font-size: 12px; color: #aaa; margin-right: 6px; }
-        .exit-btn { width: auto; padding: 6px 12px; margin: 0; background: #ff453a; font-size: 13px; border-radius: 8px; }
-        
-        /* شريط الأعضاء المتصلين */
-        .members-bar { margin-top: 8px; padding-top: 8px; border-top: 1px solid #2c2c2e; font-size: 12px; color: #30d158; display: flex; align-items: center; gap: 6px; overflow-x: auto; white-space: nowrap; }
-        .member-tag { background: rgba(48, 209, 88, 0.15); padding: 2px 8px; border-radius: 10px; }
+    /* شاشة الدخول */
+    .login-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 20px; max-width: 440px; width: 100%; margin: 0 auto; }
+    .login-box { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 15px; box-shadow: 0 12px 30px rgba(0,0,0,0.4); }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .field input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; outline: none; }
+    .field input:focus { border-color: var(--accent); }
+    .btn-main { width: 100%; padding: 14px; border: none; border-radius: 12px; background: linear-gradient(135deg, #2ea043, #238636); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 4px; }
+    .btn-main:active { transform: scale(0.98); }
 
-        /* شريط الشات الصوتي المباشر (المايك) */
-        .live-voice-bar { background: #18181a; padding: 8px 15px; border-bottom: 1px solid #2c2c2e; display: flex; flex-direction: column; gap: 6px; }
-        .voice-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .speaker-status { font-size: 13px; color: #e5e5ea; display: flex; align-items: center; gap: 6px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #666; display: inline-block; }
-        .live-dot.active { background: #30d158; box-shadow: 0 0 8px #30d158; animation: pulse 1s infinite; }
-        .voice-btn { width: auto; margin: 0; padding: 6px 12px; font-size: 12px; border-radius: 16px; }
-        .btn-request-mic { background: #0a84ff; color: #fff; }
-        .btn-request-mic.waiting { background: #ff9f0a; color: #000; }
-        .btn-request-mic.speaking { background: #ff453a; color: #fff; }
-        .btn-mute-speaker { background: #2c2c2e; color: #fff; border: 1px solid #444; }
-        .btn-mute-speaker.muted { background: #ff453a; border-color: #ff453a; }
-        .mic-queue { font-size: 11px; color: #ff9f0a; display: none; }
+    /* شريط الأعضاء المتواجدين */
+    .members-bar { background: var(--card-2); border-bottom: 1px solid var(--border); padding: 8px 12px; display: flex; align-items: center; gap: 8px; overflow-x: auto; flex-shrink: 0; scrollbar-width: none; }
+    .members-bar::-webkit-scrollbar { display: none; }
+    .members-label { font-size: 12px; color: var(--muted); white-space: nowrap; font-weight: 600; }
+    .member-chip { background: var(--card); border: 1px solid var(--border); padding: 4px 10px; border-radius: 20px; font-size: 12px; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+    .member-chip.speaking { border-color: var(--primary); background: rgba(46,160,67,0.18); color: #7ee787; }
 
-        /* منطقة الرسائل */
-        #messages-container { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
-        .msg { max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 15px; position: relative; word-wrap: break-word; }
-        .msg.mine { align-self: flex-start; background: #0a84ff; color: white; border-bottom-right-radius: 4px; }
-        .msg.theirs { align-self: flex-end; background: #2c2c2e; color: white; border-bottom-left-radius: 4px; }
-        .msg.ping { align-self: center; background: rgba(255, 159, 10, 0.2); border: 1px solid #ff9f0a; color: #ff9f0a; text-align: center; font-weight: bold; max-width: 90%; }
-        .msg-sender { font-size: 11px; opacity: 0.75; margin-bottom: 4px; display: flex; justify-content: space-between; gap: 10px; }
-        .del-msg-btn { color: #ff453a; cursor: pointer; font-weight: bold; padding: 0 4px; }
-        audio { max-width: 220px; height: 36px; margin-top: 4px; }
+    /* منطقة الرسائل */
+    .chat-area { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
+    .msg { max-width: 82%; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; align-self: flex-start; position: relative; word-wrap: break-word; }
+    .msg.mine { align-self: flex-end; background: #162b44; border-color: #264c78; }
+    .msg-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; font-size: 12px; color: #79c0ff; font-weight: 700; }
+    .msg-body { font-size: 15px; line-height: 1.45; }
+    .msg-time { font-size: 10px; color: var(--muted); text-align: left; margin-top: 4px; }
+    .del-msg-btn { background: var(--danger); color: #fff; border: none; border-radius: 6px; padding: 2px 7px; font-size: 11px; cursor: pointer; }
+    audio { width: 210px; height: 34px; margin-top: 4px; border-radius: 8px; }
 
-        /* شريط الإدخال */
-        .chat-input-area { background: #1e1e1e; padding: 10px; display: flex; gap: 8px; align-items: center; border-top: 1px solid #2c2c2e; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
-        #msg-input { margin: 0; text-align: right; flex: 1; padding: 10px 14px; border-radius: 20px; }
-        .icon-btn { width: 44px; height: 44px; border-radius: 50%; margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; font-size: 18px; flex-shrink: 0; }
-        .btn-ping { background: #ff9f0a; }
-        .btn-mic { background: #30d158; }
-        .btn-mic.recording { background: #ff453a; animation: pulse 1s infinite; }
-        #record-timer { display: none; color: #ff453a; font-weight: bold; font-size: 14px; min-width: 45px; text-align: center; }
-        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
-    </style>
+    /* شريط التحدث المباشر */
+    .live-banner { background: rgba(46,160,67,0.15); border-top: 1px solid rgba(46,160,67,0.35); padding: 6px 14px; font-size: 12px; color: #7ee787; text-align: center; display: none; flex-shrink: 0; }
+    .live-banner.show { display: block; }
+
+    /* الشريط السفلي: إرسال يمين - كتابة وسط - صوتية ومايك يسار */
+    .bottom-bar { background: var(--card); border-top: 1px solid var(--border); padding: 10px 10px; display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .icon-btn { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; position: relative; }
+    .btn-send { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-mic-live.active { background: var(--danger); border-color: var(--danger); color: #fff; animation: pulse 1.2s infinite; }
+    .btn-rec.recording { background: var(--warn); border-color: var(--warn); color: #000; }
+    .rec-timer { position: absolute; top: -18px; font-size: 11px; background: var(--warn); color: #000; padding: 1px 5px; border-radius: 6px; font-weight: 700; display: none; }
+    .btn-rec.recording .rec-timer { display: block; }
+    .msg-input { flex: 1; min-width: 0; height: 42px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 0 12px; font-size: 15px; outline: none; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(218,54,51,0.6); } 70% { box-shadow: 0 0 0 10px rgba(218,54,51,0); } 100% { box-shadow: 0 0 0 0 rgba(218,54,51,0); } }
+
+    /* النوافذ المدمجة (بديل prompt/alert للآيفون) */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 999; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 420px; max-height: 82dvh; display: flex; flex-direction: column; overflow: hidden; }
+    .modal-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+    .modal-body { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .room-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .room-actions { display: flex; gap: 8px; }
+    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: #21262d; border: 1px solid var(--border); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 13px; z-index: 1000; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+  </style>
 </head>
 <body>
+  <div id="toast" class="toast"></div>
 
-    <!-- شاشة الدخول -->
-    <div id="login-screen">
-        <div class="login-box">
-            <h2>دردشة خاصة</h2>
-            <input type="text" id="username-input" placeholder="الاسم المستعار" maxlength="20">
-            <input type="text" id="room-code-input" placeholder="رمز الغرفة السري (أرقام أو حروف)" maxlength="30">
-            <input type="text" id="room-name-input" placeholder="اسم الغرفة (يُثبّت لأول منشئ)">
-            <button onclick="joinRoom(false)">دخول الغرفة</button>
-            <button class="settings-btn" onclick="openAdminPanel()">⚙️ الإعدادات</button>
+  <!-- 1. شاشة الدخول -->
+  <section id="loginScreen" class="screen active">
+    <header class="topbar">
+      <div class="topbar-title"><span class="dot-live"></span> دردشتي الخاصة</div>
+      <button type="button" id="openAdminBtn" class="btn-sm">⚙️ الإعدادات</button>
+    </header>
+
+    <div class="login-wrap">
+      <div class="login-box">
+        <div class="field">
+          <label for="nickInput">الاسم المستعار</label>
+          <input id="nickInput" type="text" placeholder="أدخل اسمك المستعار..." autocomplete="off" />
         </div>
+        <div class="field">
+          <label for="codeInput">رقم الدخول (مفتوح الأرقام والحروف)</label>
+          <input id="codeInput" type="text" placeholder="أدخل رمز الغرفة..." autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="roomNameInput">اسم الغرفة</label>
+          <input id="roomNameInput" type="text" placeholder="اسم الغرفة (يُثبّت لأول منشئ)..." autocomplete="off" />
+        </div>
+        <button type="button" id="joinBtn" class="btn-main">دخول الغرفة</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. شاشة الغرفة الداخلية -->
+  <section id="roomScreen" class="screen">
+    <header class="topbar">
+      <div class="topbar-title">
+        <span class="dot-live"></span>
+        <span id="activeRoomTitle">الغرفة</span>
+      </div>
+      <button type="button" id="leaveBtn" class="btn-sm btn-danger">خروج</button>
+    </header>
+
+    <!-- شريط الأعضاء المتواجدين في الأعلى -->
+    <div class="members-bar">
+      <span class="members-label" id="membersCount">المتواجدون (0):</span>
+      <div id="membersList" style="display:flex; gap:6px; align-items:center;"></div>
     </div>
 
-    <!-- شاشة الإعدادات (إدارة الغرف) -->
-    <div id="admin-screen">
-        <div class="admin-header">
-            <h2>⚙️ الإعدادات</h2>
-            <button class="close-admin" onclick="closeAdminPanel()">رجوع</button>
+    <!-- منطقة الرسائل -->
+    <main id="chatArea" class="chat-area"></main>
+
+    <!-- شريط تنبيه المتحدث المباشر -->
+    <div id="liveBanner" class="live-banner"></div>
+
+    <!-- الشريط السفلي: الإرسال يمين - الكتابة وسط - صوتية ومايك يسار -->
+    <footer class="bottom-bar">
+      <button type="button" id="sendBtn" class="icon-btn btn-send" title="إرسال">➤</button>
+      <input id="msgInput" class="msg-input" type="text" placeholder="اكتب رسالة..." autocomplete="off" />
+      <button type="button" id="recBtn" class="icon-btn btn-rec" title="رسالة صوتية (30 ثانية)">
+        <span id="recTimer" class="rec-timer">30</span>
+        🎙️
+      </button>
+      <button type="button" id="liveMicBtn" class="icon-btn btn-mic-live" title="تحدث مباشر بالمايك">🎤</button>
+    </footer>
+  </section>
+
+  <!-- نافذة الإعدادات المدمجة (رمز 0503) -->
+  <div id="adminModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>⚙️ الإعدادات وإدارة الغرف</span>
+        <button type="button" id="closeAdminBtn" class="btn-sm">إغلاق</button>
+      </div>
+
+      <!-- قسم إدخال الرمز السري -->
+      <div id="adminPinView" class="modal-body">
+        <div class="field">
+          <label for="adminPinInput">أدخل الرمز السري للمشرف</label>
+          <input id="adminPinInput" type="password" inputmode="numeric" placeholder="••••" />
         </div>
-        <div class="rooms-list" id="admin-rooms-list">
-            <p style="text-align:center; color:#888;">جاري تحميل الغرف...</p>
-        </div>
+        <button type="button" id="verifyPinBtn" class="btn-main">دخول لوحة الإعدادات</button>
+      </div>
+
+      <!-- قسم عرض الغرف المفتوحة -->
+      <div id="adminPanelView" class="modal-body" style="display:none;">
+        <div style="font-size:13px; color:var(--muted);">الغرف المفتوحة حالياً في قاعدة البيانات:</div>
+        <div id="adminRoomsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
     </div>
+  </div>
+  <script type="module">
+    const P = 'https:';
+    const H1 = 'https://gstatic.com';
+    const H2 = ['my-chat-3d9fe', 'firebaseapp', 'com'].join('.');
+    const H3 = ['my-chat-3d9fe-default-rtdb', 'firebaseio', 'com'].join('.');
+    const H4 = ['my-chat-3d9fe', 'firebasestorage', 'app'].join('.');
+    const SDK = [P, '', H1, 'firebasejs', '10.12.2'].join('/');
 
-    <!-- شاشة الدردشة -->
-    <div id="chat-screen">
-        <div class="chat-header">
-            <div class="header-top">
-                <div>
-                    <span class="room-title" id="display-room-name">الغرفة</span>
-                    <span class="room-code-badge" id="display-room-code">#</span>
-                    <span id="spy-badge" style="display:none; background:#ff9f0a; color:#000; font-size:11px; padding:2px 6px; border-radius:6px; font-weight:bold;">مشرف مخفي</span>
-                </div>
-                <button class="exit-btn" onclick="leaveRoom()">خروج</button>
-            </div>
-            <div class="members-bar" id="members-bar">
-                <span>المتواجدون:</span>
-            </div>
-        </div>
+    const [
+      { initializeApp },
+      { getDatabase, ref, set, get, push, onValue, remove, update, onDisconnect }
+    ] = await Promise.all([
+      import(SDK + '/firebase-app.js'),
+      import(SDK + '/firebase-database.js')
+    ]);
 
-        <!-- شريط الشات الصوتي المباشر -->
-        <div class="live-voice-bar">
-            <div class="voice-controls">
-                <div class="speaker-status">
-                    <span class="live-dot" id="live-dot"></span>
-                    <span id="current-speaker-text">المايك متاح للجميع</span>
-                </div>
-                <button class="voice-btn btn-request-mic" id="mic-req-btn" onclick="handleMicAction()">🎤 طلب المايك</button>
-                <button class="voice-btn btn-mute-speaker" id="mute-btn" onclick="toggleMuteSpeaker()">🔊</button>
-            </div>
-            <div class="mic-queue" id="mic-queue-text"></div>
-        </div>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDJD3H3WJLE_tuVB9ufHrYfNyFPsHq-AxA",
+      authDomain: H2,
+      databaseURL: [P, '', H3].join('/'),
+      projectId: "my-chat-3d9fe",
+      storageBucket: H4,
+      messagingSenderId: "418324449408",
+      appId: "1:418324449408:web:31744ee4fa5f0342d93e65"
+    };
 
-        <div id="messages-container"></div>
-        <div class="chat-input-area">
-            <button class="icon-btn btn-ping" onclick="sendPing()" title="تنبيه">🔔</button>
-            <span id="record-timer">00:30</span>
-            <button class="icon-btn btn-mic" id="mic-btn" onclick="toggleRecording()" title="رسالة صوتية">🎙️</button>
-            <input type="text" id="msg-input" placeholder="اكتب رسالة..." onkeypress="if(event.key==='Enter') sendText()">
-            <button class="icon-btn" onclick="sendText()">➤</button>
-        </div>
-    </div>
-    <audio id="live-remote-audio" autoplay playsinline></audio>
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
 
-     <!-- نافذة الرقم السري للإعدادات (متوافقة مع الآيفون) -->
-    <div id="pass-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); justify-content:center; align-items:center; z-index:999; padding:20px;">
-        <div class="login-box">
-            <h3>أدخل الرقم السري</h3>
-            <input type="tel" id="admin-pass-input" placeholder="****" maxlength="10">
-            <button onclick="verifyAdminPass()">دخول الإعدادات</button>
-            <button class="settings-btn" onclick="document.getElementById('pass-modal').style.display='none'">إلغاء</button>
-        </div>
-    </div>
+    // عناصر الواجهة
+    const $ = (id) => document.getElementById(id);
+    const toastEl = $('toast');
+    function showToast(txt) {
+      toastEl.textContent = txt;
+      toastEl.style.display = 'block';
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => { toastEl.style.display = 'none'; }, 3000);
+    }
 
-    <script>
-        let db = null;
-        let fs = null;
-        let currentUser = "";
-        let currentRoom = "";
-        let isSpyMode = false;
-        let userId = "u_" + Math.random().toString(36).substr(2, 9);
-        let unsubMessages = null;
-        let unsubRoom = null;
+    // توحيد الأرقام العربية إلى إنجليزية في رمز الدخول
+    function normalizeCode(str) {
+      const ar = '٠١٢٣٤٥٦٧٨٩';
+      return str.trim().replace(/[٠-٩]/g, d => ar.indexOf(d)).toLowerCase();
+    }
 
-        let localLiveStream = null;
-        let peerConnections = {};
-        let unsubSignaling = null;
-        let isSpeakingLive = false;
-        let isInMicQueue = false;
-        let isSpeakerMuted = false;
-        const rtcConfig = { iceServers: [{ urls: "stun:" + ["stun", "l", "google", "com:19302"].join(".") }] };
+    // متغيرات الجلسة
+    let state = {
+      uid: 'u_' + Math.random().toString(36).slice(2, 10),
+      nick: '',
+      roomCode: '',
+      roomName: '',
+      isHiddenAdmin: false,
+      unsubs: [],
+      localStream: null,
+      peers: {},
+      micLive: false,
+      mediaRecorder: null,
+      recChunks: [],
+      recInterval: null
+    };
 
-        function normalizeDigits(str) {
-            return str.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    // التنقل بين الشاشات
+    function switchScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      $(id).classList.add('active');
+    }
+
+    // 1. الدخول إلى الغرفة وتثبيت الاسم لأول منشئ
+    $('joinBtn').onclick = async () => {
+      const nick = $('nickInput').value.trim();
+      const rawCode = $('codeInput').value.trim();
+      const inputRoomName = $('roomNameInput').value.trim();
+
+      if (!nick) return showToast('يرجى إدخال الاسم المستعار');
+      if (!rawCode) return showToast('يرجى إدخال رقم الدخول');
+
+      const code = normalizeCode(rawCode);
+      const roomMetaRef = ref(db, `rooms/${code}/meta`);
+
+      try {
+        const snap = await get(roomMetaRef);
+        let finalRoomName = '';
+
+        if (snap.exists() && snap.val().name) {
+          finalRoomName = snap.val().name;
+          if (inputRoomName && inputRoomName !== finalRoomName) {
+            showToast(`تم تثبيت اسم الغرفة الأصلي: ${finalRoomName}`);
+          }
+        } else {
+          if (!inputRoomName) return showToast('أنت أول من يفتح هذا الرمز، اكتب اسم الغرفة');
+          finalRoomName = inputRoomName;
+          await set(roomMetaRef, {
+            name: finalRoomName,
+            creator: nick,
+            createdAt: Date.now()
+          });
         }
 
-        // تحميل قاعدة البيانات
-        (async function initFirebase() {
-            try {
-                const host = ["www", "gstatic", "com"].join(".");
-                const path = ["firebasejs", "10.8.0"].join("/");
-                const base = "https://" + host + "/" + path;
-                const appMod = await import(base + "/firebase-app.js");
-                fs = await import(base + "/firebase-firestore.js");
+        enterRoom(code, finalRoomName, nick, false);
+      } catch (err) {
+        showToast('تعذر الاتصال بقاعدة البيانات، تأكد من تفعيل Realtime Database');
+      }
+    };
 
-                const firebaseConfig = {
-                    apiKey: "AIzaSyDJD3H3WJLE_tuVB9ufHrYfNyFPsHq-AxA",
-                    authDomain: ["my-chat-3d9fe", "firebaseapp", "com"].join("."),
-                    projectId: "my-chat-3d9fe",
-                    storageBucket: ["my-chat-3d9fe", "firebasestorage", "app"].join("."),
-                    messagingSenderId: "418324449408",
-                    appId: "1:418324449408:web:31744ee4fa5f0342d93e65"
-                };
-                const app = appMod.initializeApp(firebaseConfig);
-                db = fs.getFirestore(app);
-            } catch (e) {
-                alert("خطأ في تحميل الاتصال: " + e.message);
-            }
-        })();
+    // 2. الدخول الفعلي للغرفة (عادي أو مشرف مخفي)
+    async function enterRoom(code, roomName, nick, isHiddenAdmin) {
+      state.roomCode = code;
+      state.roomName = roomName;
+      state.nick = nick;
+      state.isHiddenAdmin = isHiddenAdmin;
 
-        // فتح نافذة الرقم السري للإعدادات
-        function openAdminPanel() {
-            document.getElementById("admin-pass-input").value = "";
-            document.getElementById("pass-modal").style.display = "flex";
+      $('activeRoomTitle').textContent = isHiddenAdmin ? `${roomName} (وضع المشرف المخفي)` : roomName;
+      switchScreen('roomScreen');
+
+      if (!isHiddenAdmin) {
+        const myMemberRef = ref(db, `rooms/${code}/members/${state.uid}`);
+        await set(myMemberRef, { name: nick, speaking: false, joinedAt: Date.now() });
+        onDisconnect(myMemberRef).remove();
+      }
+
+      const unsubMembers = onValue(ref(db, `rooms/${code}/members`), (snap) => {
+        const listEl = $('membersList');
+        listEl.innerHTML = '';
+        const data = snap.val() || {};
+        const entries = Object.entries(data);
+        $('membersCount').textContent = `المتواجدون (${entries.length}):`;
+
+        let activeSpeakers = [];
+        entries.forEach(([uid, m]) => {
+          const chip = document.createElement('span');
+          chip.className = 'member-chip' + (m.speaking ? ' speaking' : '');
+          chip.textContent = (m.speaking ? '🔊 ' : '👤 ') + m.name;
+          listEl.appendChild(chip);
+          if (m.speaking) activeSpeakers.push(m.name);
+        });
+
+        const banner = $('liveBanner');
+        if (activeSpeakers.length > 0) {
+          banner.textContent = `🎙️ يتحدث الآن مباشرة: ${activeSpeakers.join(' ، ')}`;
+          banner.classList.add('show');
+        } else {
+          banner.classList.remove('show');
         }
+      });
+      state.unsubs.push(unsubMembers);
 
-        function verifyAdminPass() {
-            const pass = document.getElementById("admin-pass-input").value;
-            if (normalizeDigits(pass.trim()) !== "0503") {
-                alert("الرقم السري غير صحيح!");
-                return;
-            }
-            document.getElementById("pass-modal").style.display = "none";
-            document.getElementById("login-screen").style.display = "none";
-            document.getElementById("admin-screen").style.display = "flex";
-            loadAdminRooms();
+      const unsubMsgs = onValue(ref(db, `rooms/${code}/messages`), (snap) => {
+        const chatEl = $('chatArea');
+        chatEl.innerHTML = '';
+        const data = snap.val() || {};
+        Object.entries(data).forEach(([msgId, msg]) => {
+          const div = document.createElement('div');
+          const isMine = msg.uid === state.uid && !state.isHiddenAdmin;
+          div.className = 'msg' + (isMine ? ' mine' : '');
+
+          const head = document.createElement('div');
+          head.className = 'msg-head';
+          const senderSpan = document.createElement('span');
+          senderSpan.textContent = msg.sender;
+          head.appendChild(senderSpan);
+
+          if (state.isHiddenAdmin || isMine) {
+            const delBtn = document.createElement('button');
+            delBtn.className = 'del-msg-btn';
+            delBtn.textContent = 'حذف';
+            delBtn.onclick = () => remove(ref(db, `rooms/${code}/messages/${msgId}`));
+            head.appendChild(delBtn);
+          }
+          div.appendChild(head);
+
+          if (msg.type === 'audio' && msg.audioData) {
+            const audio = document.createElement('audio');
+            audio.controls = true;
+            audio.src = msg.audioData;
+            div.appendChild(audio);
+          } else {
+            const body = document.createElement('div');
+            body.className = 'msg-body';
+            body.textContent = msg.text;
+            div.appendChild(body);
+          }
+
+          const time = document.createElement('div');
+          time.className = 'msg-time';
+          time.textContent = new Date(msg.ts || Date.now()).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+          div.appendChild(time);
+
+          chatEl.appendChild(div);
+        });
+        chatEl.scrollTop = chatEl.scrollHeight;
+      });
+      state.unsubs.push(unsubMsgs);
+
+      setupWebRTCSignaling(code);
+    }
+
+    // 3. إرسال رسالة نصية
+    async function sendTextMessage() {
+      const input = $('msgInput');
+      const text = input.value.trim();
+      if (!text || !state.roomCode) return;
+      input.value = '';
+      await push(ref(db, `rooms/${state.roomCode}/messages`), {
+        uid: state.uid,
+        sender: state.isHiddenAdmin ? 'الإدارة' : state.nick,
+        type: 'text',
+        text,
+        ts: Date.now()
+      });
+    }
+    $('sendBtn').onclick = sendTextMessage;
+    $('msgInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendTextMessage(); });
+
+    // 4. تسجيل رسالة صوتية (بحد أقصى 30 ثانية)
+    $('recBtn').onclick = async () => {
+      if (state.mediaRecorder && state.mediaRecorder.state === 'recording') {
+        stopVoiceRecording();
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        state.recChunks = [];
+        const mr = new MediaRecorder(stream);
+        state.mediaRecorder = mr;
+
+        mr.ondataavailable = (e) => { if (e.data.size > 0) state.recChunks.push(e.data); };
+        mr.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(state.recChunks, { type: 'audio/webm' });
+          const reader = new FileReader();
+          reader.onloadend = async () => {
+            await push(ref(db, `rooms/${state.roomCode}/messages`), {
+              uid: state.uid,
+              sender: state.isHiddenAdmin ? 'الإدارة' : state.nick,
+              type: 'audio',
+              audioData: reader.result,
+              ts: Date.now()
+            });
+          };
+          reader.readAsDataURL(blob);
+        };
+
+        mr.start();
+        $('recBtn').classList.add('recording');
+        let sec = 30;
+        $('recTimer').textContent = sec;
+        state.recInterval = setInterval(() => {
+          sec--;
+          $('recTimer').textContent = sec;
+          if (sec <= 0) stopVoiceRecording();
+        }, 1000);
+      } catch (e) {
+        showToast('يرجى السماح بالوصول إلى المايكروفون');
+      }
+    };
+
+    function stopVoiceRecording() {
+      clearInterval(state.recInterval);
+      $('recBtn').classList.remove('recording');
+      if (state.mediaRecorder && state.mediaRecorder.state === 'recording') {
+        state.mediaRecorder.stop();
+      }
+    }
+
+    // 5. المحادثة الصوتية المباشرة WebRTC (اضغط للتحدث فوراً بدون طلب)
+    const iceServers = [{ urls: [['stun', 'stun', 'l', 'google', 'com'].join('.'), '19302'].join(':') }];
+
+    function setupWebRTCSignaling(code) {
+      const sigRef = ref(db, `rooms/${code}/signals/${state.uid}`);
+      onDisconnect(sigRef).remove();
+
+      const unsubSig = onValue(sigRef, async (snap) => {
+        const signals = snap.val();
+        if (!signals) return;
+        for (const [key, sig] of Object.entries(signals)) {
+          await remove(ref(db, `rooms/${code}/signals/${state.uid}/${key}`));
+          await handleSignal(sig);
         }
+      });
+      state.unsubs.push(unsubSig);
+    }
 
-        function closeAdminPanel() {
-            document.getElementById("admin-screen").style.display = "none";
-            document.getElementById("login-screen").style.display = "flex";
-        }
-
-        async function loadAdminRooms() {
-            const listEl = document.getElementById("admin-rooms-list");
-            if (!db) return listEl.innerHTML = '<p style="text-align:center; color:#ff453a;">جاري الاتصال بالخادم، أعد المحاولة بعد ثوانٍ...</p>';
-            listEl.innerHTML = '<p style="text-align:center; color:#888;">جاري التحميل...</p>';
-            try {
-                const snap = await fs.getDocs(fs.collection(db, "rooms"));
-                if (snap.empty) {
-                    listEl.innerHTML = '<p style="text-align:center; color:#888;">لا توجد غرف مفتوحة حالياً.</p>';
-                    return;
-                }
-                listEl.innerHTML = "";
-                snap.forEach(roomDoc => {
-                    const data = roomDoc.data();
-                    const rCode = roomDoc.id;
-                    const rName = data.roomName || "غرفة بدون اسم";
-                    const membersCount = data.members ? Object.keys(data.members).length : 0;
-
-                    const card = document.createElement("div");
-                    card.className = "room-card";
-                    card.innerHTML = `
-                        <div class="room-card-info">
-                            <span>${rName} (#${rCode})</span>
-                            <span style="color:#30d158; font-size:13px;">المتواجدون: ${membersCount}</span>
-                        </div>
-                        <div class="room-actions">
-                            <button class="btn-spy" onclick="enterAsSpy('${rCode}')">👁️ دخول كمشرف (مخفي)</button>
-                            <button class="btn-del-room" onclick="deleteEntireRoom('${rCode}')">🗑️ حذف الغرفة</button>
-                        </div>
-                    `;
-                    listEl.appendChild(card);
-                });
-            } catch (e) {
-                listEl.innerHTML = '<p style="text-align:center; color:#ff453a;">خطأ: ' + e.message + '</p>';
-            }
-        }
-
-        function enterAsSpy(roomCode) {
-            document.getElementById("admin-screen").style.display = "none";
-            joinRoom(true, roomCode);
-        }
-
-        async function deleteEntireRoom(roomCode) {
-            if (!confirm(`هل أنت متأكد من حذف الغرفة #${roomCode} وجميع رسائلها نهائياً؟`)) return;
-            try {
-                const msgsSnap = await fs.getDocs(fs.collection(db, "rooms", roomCode, "messages"));
-                const sigSnap = await fs.getDocs(fs.collection(db, "rooms", roomCode, "voiceSignals"));
-                const delPromises = [];
-                msgsSnap.forEach(m => delPromises.push(fs.deleteDoc(m.ref)));
-                sigSnap.forEach(s => delPromises.push(fs.deleteDoc(s.ref)));
-                await Promise.all(delPromises);
-                await fs.deleteDoc(fs.doc(db, "rooms", roomCode));
-                loadAdminRooms();
-            } catch (e) {
-                alert("تعذر حذف الغرفة: " + e.message);
-            }
-        }
-
-        async function joinRoom(spy = false, forcedCode = null) {
-            if (!db) return alert("يرجى الانتظار ثانية لاكتمال الاتصال بالإنترنت ثم المحاولة.");
-            isSpyMode = spy;
-            let rawCode = forcedCode || document.getElementById("room-code-input").value;
-            currentRoom = normalizeDigits(rawCode.trim()).replace(/\//g, "_");
-            currentUser = spy ? "المشرف" : document.getElementById("username-input").value.trim();
-            let inputRoomName = document.getElementById("room-name-input").value.trim();
-
-            if (!spy && !currentUser) return alert("يرجى إدخال الاسم المستعار");
-            if (!currentRoom || currentRoom.length < 2) return alert("يرجى إدخال رمز غرفة لا يقل عن حرفين أو رقمين");
-
-            try {
-                const roomRef = fs.doc(db, "rooms", currentRoom);
-                const roomSnap = await fs.getDoc(roomRef);
-
-                let finalRoomName = "";
-                if (roomSnap.exists() && roomSnap.data().roomName) {
-                    finalRoomName = roomSnap.data().roomName;
-                } else {
-                    finalRoomName = inputRoomName || `غرفة ${currentRoom}`;
-                    await fs.setDoc(roomRef, { roomName: finalRoomName, createdAt: Date.now(), micQueue: [] }, { merge: true });
-                }
-
-                if (!isSpyMode) {
-                    await fs.setDoc(roomRef, { members: { [userId]: currentUser } }, { merge: true });
-                }
-
-                document.getElementById("login-screen").style.display = "none";
-                document.getElementById("chat-screen").style.display = "flex";
-                document.getElementById("display-room-name").innerText = finalRoomName;
-                document.getElementById("display-room-code").innerText = "#" + currentRoom;
-                document.getElementById("spy-badge").style.display = isSpyMode ? "inline-block" : "none";
-                document.getElementById("mic-req-btn").style.display = isSpyMode ? "none" : "inline-block";
-
-                listenToRoomData();
-                listenToMessages();
-                listenToVoiceSignaling();
-            } catch (e) {
-                alert("تعذر الدخول للغرفة: " + e.message);
-            }
-        }
-
-        function listenToRoomData() {
-            const roomRef = fs.doc(db, "rooms", currentRoom);
-            unsubRoom = fs.onSnapshot(roomRef, async (docSnap) => {
-                if (!docSnap.exists()) {
-                    alert("تم إغلاق وحذف هذه الغرفة من قبل الإدارة.");
-                    leaveRoom(true);
-                    return;
-                }
-                const data = docSnap.data();
-                if (data.roomName) {
-                    document.getElementById("display-room-name").innerText = data.roomName;
-                }
-
-                const membersBar = document.getElementById("members-bar");
-                const members = data.members ? Object.values(data.members) : [];
-                membersBar.innerHTML = members.length === 0 
-                    ? '<span>المتواجدون: لا يوجد أعضاء ظاهرون</span>' 
-                    : '<span>المتواجدون:</span> ' + members.map(m => `<span class="member-tag">${m}</span>`).join("");
-
-                const speaker = data.activeSpeaker || null;
-                const queue = data.micQueue || [];
-                const speakerText = document.getElementById("current-speaker-text");
-                const liveDot = document.getElementById("live-dot");
-                const micBtn = document.getElementById("mic-req-btn");
-      
+    function getOrCreatePeer(remoteUid) {
