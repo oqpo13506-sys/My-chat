@@ -1,44 +1,35 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Majlisna">
-  <title>Majlisna Chat</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0d1117; color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-    #login-screen { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; background: radial-gradient(circle at top, #16222a, #0d1117); }
-    .logo-box { width: 80px; height: 80px; border-radius: 20px; background: #161b22; border: 2px solid #00f2fe; display: flex; justify-content: center; align-items: center; font-size: 36px; box-shadow: 0 0 20px rgba(0, 242, 254, 0.3); margin-bottom: 20px; }
-    h1 { font-size: 24px; margin-bottom: 6px; }
-    p.sub { color: #8b949e; font-size: 14px; margin-bottom: 30px; }
-    .card { width: 100%; max-width: 360px; background: rgba(22, 27, 34, 0.8); padding: 24px; border-radius: 20px; border: 1px solid #30363d; }
-    label { display: block; font-size: 13px; color: #8b949e; margin-bottom: 8px; }
-    input { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #30363d; background: #0d1117; color: #fff; font-size: 16px; margin-bottom: 18px; outline: none; }
-    input:focus { border-color: #00f2fe; }
-    .btn-primary { width: 100%; padding: 14px; border-radius: 12px; border: none; background: linear-gradient(90deg, #00f2fe, #4facfe); color: #000; font-weight: bold; font-size: 16px; cursor: pointer; }
-    #chat-screen { display: none; flex-direction: column; height: 100dvh; }
-    header { padding: 14px 18px; background: #161b22; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; align-items: center; padding-top: max(14px, env(safe-area-inset-top)); }
-    .header-title { font-weight: bold; font-size: 17px; }
-    .online-badge { font-size: 12px; color: #3fb950; display: flex; align-items: center; gap: 5px; }
-    .dot { width: 8px; height: 8px; background: #3fb950; border-radius: 50%; }
-    #messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .msg { max-width: 82%; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.4; word-wrap: break-word; }
-    .msg.other { background: #161b22; border: 1px solid #30363d; align-self: flex-start; border-bottom-right-radius: 4px; }
-    .msg.me { background: #0e3a47; border: 1px solid #00f2fe; align-self: flex-end; border-bottom-left-radius: 4px; }
-    .msg-sender { font-size: 11px; color: #00f2fe; margin-bottom: 4px; font-weight: bold; }
-    .msg-time { font-size: 10px; color: #8b949e; text-align: left; margin-top: 4px; }
-    .ping-alert { align-self: center; background: rgba(255, 166, 0, 0.15); border: 1px solid #ffa600; color: #ffa600; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: bold; }
-    .input-bar { padding: 10px 12px; background: #161b22; border-top: 1px solid #30363d; display: flex; align-items: center; gap: 8px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
-    .icon-btn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #30363d; background: #0d1117; color: #fff; display: flex; justify-content: center; align-items: center; font-size: 18px; cursor: pointer; flex-shrink: 0; }
-    .icon-btn.ping { border-color: #ffa600; color: #ffa600; }
-    .icon-btn.recording { background: #da3633; border-color: #ff7b72; }
-    #msg-input { margin-bottom: 0; border-radius: 20px; padding: 10px 16px; font-size: 15px; }
-    audio { height: 34px; max-width: 215px; margin-top: 4px; }
-  </style>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Majlisna"><title>Majlisna</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+  body { background: #0d1117; color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  #login-screen { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; background: radial-gradient(circle at top, #16222a, #0d1117); }
+  .logo-box { width: 80px; height: 80px; border-radius: 20px; background: #161b22; border: 2px solid #00f2fe; display: flex; justify-content: center; align-items: center; font-size: 36px; box-shadow: 0 0 20px rgba(0, 242, 254, 0.3); margin-bottom: 20px; }
+  h1 { font-size: 24px; margin-bottom: 6px; }
+  p.sub { color: #8b949e; font-size: 14px; margin-bottom: 30px; }
+  .card { width: 100%; max-width: 360px; background: rgba(22, 27, 34, 0.8); padding: 24px; border-radius: 20px; border: 1px solid #30363d; }
+  label { display: block; font-size: 13px; color: #8b949e; margin-bottom: 8px; }
+  input { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #30363d; background: #0d1117; color: #fff; font-size: 16px; margin-bottom: 18px; outline: none; }
+  input:focus { border-color: #00f2fe; }
+  .btn-primary { width: 100%; padding: 14px; border-radius: 12px; border: none; background: linear-gradient(90deg, #00f2fe, #4facfe); color: #000; font-weight: bold; font-size: 16px; cursor: pointer; }
+  #chat-screen { display: none; flex-direction: column; height: 100dvh; }
+  header { padding: 14px 18px; background: #161b22; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; align-items: center; padding-top: max(14px, env(safe-area-inset-top)); }
+  .header-title { font-weight: bold; font-size: 17px; }
+  .online-badge { font-size: 12px; color: #3fb950; display: flex; align-items: center; gap: 5px; }
+  .dot { width: 8px; height: 8px; background: #3fb950; border-radius: 50%; }
+  #messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 82%; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.4; word-wrap: break-word; }
+  .msg.other { background: #161b22; border: 1px solid #30363d; align-self: flex-start; border-bottom-right-radius: 4px; }
+  .msg.me { background: #0e3a47; border: 1px solid #00f2fe; align-self: flex-end; border-bottom-left-radius: 4px; }
+  .msg-sender { font-size: 11px; color: #00f2fe; margin-bottom: 4px; font-weight: bold; }
+  .msg-time { font-size: 10px; color: #8b949e; text-align: left; margin-top: 4px; }
+  .ping-alert { align-self: center; background: rgba(255, 166, 0, 0.15); border: 1px solid #ffa600; color: #ffa600; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: bold; }
+  .input-bar { padding: 10px 12px; background: #161b22; border-top: 1px solid #30363d; display: flex; align-items: center; gap: 8px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .icon-btn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #30363d; background: #0d1117; color: #fff; display: flex; justify-content: center; align-items: center; font-size: 18px; cursor: pointer; flex-shrink: 0; }
+  .icon-btn.ping { border-color: #ffa600; color: #ffa600; }
+  .icon-btn.recording { background: #da3633; border-color: #ff7b72; }
+  #msg-input { margin-bottom: 0; border-radius: 20px; padding: 10px 16px; font-size: 15px; }
+  audio { height: 34px; max-width: 215px; margin-top: 4px; }
+</style>
 </head>
 <body>
   <div id="login-screen">
@@ -50,7 +41,7 @@
       <input type="text" id="username-input" placeholder="...">
       <label>&#1585;&#1605;&#1586; &#1575;&#1604;&#1594;&#1585;&#1601;&#1577; (4 &#1571;&#1585;&#1602;&#1575;&#1605;)</label>
       <input type="password" id="room-pin" maxlength="4" inputmode="numeric" placeholder="••••">
-      <button class="btn-primary" onclick="joinChat()">&#1583;&#1582;&#1608;&#1604; &#1587;&#1585;&#1610;&#1593;</button>
+      <button type="button" class="btn-primary" id="login-btn">&#1583;&#1582;&#1608;&#1604; &#1587;&#1585;&#1610;&#1593;</button>
     </div>
   </div>
 
@@ -60,14 +51,14 @@
         <div class="header-title">&#1605;&#1580;&#1604;&#1587; &#1575;&#1604;&#1605;&#1580;&#1605;&#1608;&#1593;&#1577;</div>
         <div class="online-badge"><span class="dot"></span> &#1605;&#1578;&#1589;&#1604;</div>
       </div>
-      <button class="icon-btn" onclick="logout()" style="width:36px; height:36px; font-size:14px;">&#128682;</button>
+      <button type="button" class="icon-btn" id="logout-btn" style="width:36px; height:36px; font-size:14px;">&#128682;</button>
     </header>
     <div id="messages"></div>
     <div class="input-bar">
-      <button class="icon-btn ping" onclick="sendPing()">&#128276;</button>
-      <button class="icon-btn" id="mic-btn" onclick="toggleRecording()">&#127908;</button>
-      <input type="text" id="msg-input" placeholder="..." onkeypress="if(event.key==='Enter') sendText()">
-      <button class="icon-btn" onclick="sendText()" style="background:#00f2fe; color:#000; border:none;">&#10148;</button>
+      <button type="button" class="icon-btn ping" id="ping-btn">&#128276;</button>
+      <button type="button" class="icon-btn" id="mic-btn">&#127908;</button>
+      <input type="text" id="msg-input" placeholder="...">
+      <button type="button" class="icon-btn" id="send-btn" style="background:#00f2fe; color:#000; border:none;">&#10148;</button>
     </div>
   </div>
 
@@ -91,20 +82,9 @@
     let currentUser = localStorage.getItem("chat_user") || "";
     let mediaRecorder, audioChunks = [], isRecording = false, recordTimeout, isFirstLoad = true;
 
-    if (currentUser && localStorage.getItem("chat_pin") === SECRET_PIN) showChat();
-
-    window.joinChat = function() {
-      const name = document.getElementById("username-input").value.trim();
-      const pin = document.getElementById("room-pin").value.trim();
-      if (!name) return alert("اكتب الاسم المستعار");
-      if (pin !== SECRET_PIN) return alert("رمز الغرفة خطأ");
-      currentUser = name;
-      localStorage.setItem("chat_user", name);
-      localStorage.setItem("chat_pin", pin);
-      showChat();
-    };
-
-    window.logout = function() { localStorage.clear(); location.reload(); };
+    function convertArabicNumbers(str) {
+      return str.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    }
 
     function showChat() {
       document.getElementById("login-screen").style.display = "none";
@@ -112,19 +92,41 @@
       listenToMessages();
     }
 
-    window.sendText = async function() {
+    if (currentUser && localStorage.getItem("chat_pin") === SECRET_PIN) showChat();
+
+    document.getElementById("login-btn").addEventListener("click", () => {
+      const name = document.getElementById("username-input").value.trim();
+      const rawPin = document.getElementById("room-pin").value.trim();
+      const pin = convertArabicNumbers(rawPin);
+      if (!name) return alert("اكتب الاسم المستعار");
+      if (pin !== SECRET_PIN) return alert("رمز الغرفة غير صحيح (1234)");
+      currentUser = name;
+      localStorage.setItem("chat_user", name);
+      localStorage.setItem("chat_pin", pin);
+      showChat();
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      localStorage.clear();
+      location.reload();
+    });
+
+    async function sendText() {
       const input = document.getElementById("msg-input");
       const text = input.value.trim();
       if (!text) return;
       input.value = "";
       await addDoc(collection(db, "messages"), { sender: currentUser, type: "text", content: text, timestamp: serverTimestamp() });
-    };
+    }
 
-    window.sendPing = async function() {
+    document.getElementById("send-btn").addEventListener("click", sendText);
+    document.getElementById("msg-input").addEventListener("keypress", e => { if (e.key === "Enter") sendText(); });
+
+    document.getElementById("ping-btn").addEventListener("click", async () => {
       await addDoc(collection(db, "messages"), { sender: currentUser, type: "ping", content: `🔔 ${currentUser} أرسل تنبيه بنق (Ping)!`, timestamp: serverTimestamp() });
-    };
+    });
 
-    window.toggleRecording = async function() {
+    document.getElementById("mic-btn").addEventListener("click", async () => {
       const micBtn = document.getElementById("mic-btn");
       if (!isRecording) {
         try {
@@ -145,7 +147,7 @@
           mediaRecorder.start();
           isRecording = true;
           micBtn.classList.add("recording");
-          recordTimeout = setTimeout(() => { if (isRecording) toggleRecording(); }, 15000);
+          recordTimeout = setTimeout(() => { if (isRecording) micBtn.click(); }, 15000);
         } catch (err) { alert("يرجى السماح بالمايكروفون"); }
       } else {
         clearTimeout(recordTimeout);
@@ -153,14 +155,7 @@
         isRecording = false;
         micBtn.classList.remove("recording");
       }
-    };
+    });
 
     function playPingSound() {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.25);
