@@ -200,4 +200,55 @@ function getMsgs() {
         dv.className = "msg " + (me ? "me" : "other");
         var tm = new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
         var bd = (tp === "audio") ? '<audio controls src="' + ct + '"></audio>' : "<div>" + ct + "</div>";
-        var dl = me ? '<span class="del" onclick="delMsg(\'' + id + '\')">&#128465;</span>' : "";
+                var dl = me ? '<span class="del" onclick="delMsg(\'' + id + '\')">X</span>' : "";
+        dv.innerHTML = (!me ? '<div class="snd">' + s + "</div>" : "") + bd + '<div class="ft"><span>' + tm + "</span>" + dl + "</div>";
+        box.appendChild(dv);
+      }
+    });
+    if (sc) box.scrollTop = box.scrollHeight;
+    first = false;
+  });
+}
+
+function doMic() {
+  var b = document.getElementById("mic"), rb = document.getElementById("recBar"), tm = document.getElementById("tmr");
+  if (!isRec) {
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function(st) {
+      mr = new MediaRecorder(st, { audioBitsPerSecond: 32000 });
+      chunks = [];
+      mr.ondataavailable = function(e) { chunks.push(e.data); };
+      mr.onstop = function() {
+        st.getTracks().forEach(function(t) { t.stop(); });
+        var bl = new Blob(chunks, { type: mr.mimeType || "audio/mp4" });
+        var rd = new FileReader();
+        rd.readAsDataURL(bl);
+        rd.onloadend = function() {
+          if (rd.result.length < 950000) sendDoc("audio", rd.result);
+        };
+      };
+      mr.start();
+      isRec = true; sec = 0; tm.textContent = "0:00"; rb.style.display = "block"; b.classList.add("rec");
+      iv = setInterval(function() {
+        sec++;
+        tm.textContent = "0:" + (sec < 10 ? "0" + sec : sec);
+        if (sec >= 50 && isRec) doMic();
+      }, 1000);
+    });
+  } else {
+    clearInterval(iv); rb.style.display = "none"; mr.stop(); isRec = false; b.classList.remove("rec");
+  }
+}
+
+function beep() {
+  try {
+    var c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator();
+    o.frequency.value = 880; o.connect(c.destination); o.start(); o.stop(c.currentTime + 0.25);
+  } catch (e) {}
+}
+
+var su = localStorage.getItem("cu"), sr = localStorage.getItem("cr"), sp = localStorage.getItem("cp");
+if (su && sr && sp) startApp(su, sr, sp);
+</script>
+</body>
+</html>
+
