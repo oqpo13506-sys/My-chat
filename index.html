@@ -14,8 +14,7 @@
   .card { width: 100%; max-width: 360px; background: #161b22; padding: 20px; border-radius: 20px; border: 1px solid #30363d; margin-top: 15px; }
   label { display: block; font-size: 12px; color: #8b949e; margin-bottom: 6px; }
   input { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #30363d; background: #0d1117; color: #fff; font-size: 16px; margin-bottom: 14px; outline: none; }
-  .btn { width: 100%; padding: 15px; border-radius: 12px; background: linear-gradient(90deg, #00f2fe, #4facfe); color: #000; font-weight: bold; font-size: 16px; text-align: center; cursor: pointer; user-select: none; }
-  .btn:active { opacity: 0.8; }
+  .btn { width: 100%; padding: 15px; border-radius: 12px; border: none; background: linear-gradient(90deg, #00f2fe, #4facfe); color: #000; font-weight: bold; font-size: 16px; text-align: center; cursor: pointer; display: block; }
   #chat { display: none; flex-direction: column; height: 100dvh; }
   header { padding: 12px 16px; background: #161b22; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; align-items: center; padding-top: max(14px, env(safe-area-inset-top)); }
   #rTitle { font-weight: bold; font-size: 17px; color: #00f2fe; }
@@ -30,7 +29,7 @@
   .ping { align-self: center; background: rgba(255,166,0,0.15); border: 1px solid #ffa600; color: #ffa600; padding: 8px 16px; border-radius: 20px; font-size: 13px; }
   #recBar { display: none; background: rgba(218,54,51,0.2); color: #ff7b72; text-align: center; padding: 6px; font-size: 13px; }
   .bar { padding: 10px 12px; background: #161b22; border-top: 1px solid #30363d; display: flex; align-items: center; gap: 8px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
-  .ibtn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #30363d; background: #0d1117; color: #fff; font-size: 18px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; cursor: pointer; user-select: none; }
+  .ibtn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #30363d; background: #0d1117; color: #fff; font-size: 18px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; cursor: pointer; }
   .rec { background: #da3633; border-color: #ff7b72; }
   #txt { margin: 0; border-radius: 20px; padding: 10px 16px; }
   audio { height: 34px; max-width: 210px; margin-top: 4px; }
@@ -47,8 +46,8 @@
     <label>&#1575;&#1587;&#1605; &#1575;&#1604;&#1594;&#1585;&#1601;&#1577;</label>
     <input type="text" id="rIn" placeholder="...">
     <label>&#1585;&#1602;&#1605; &#1575;&#1604;&#1594;&#1585;&#1601;&#1577; (4 &#1571;&#1585;&#1602;&#1575;&#1605;)</label>
-    <input type="password" id="pIn" maxlength="4" inputmode="numeric" placeholder="••••">
-    <div class="btn" role="button" onclick="doLogin()">&#1583;&#1582;&#1608;&#1604; &#1587;&#1585;&#1610;&#1593;</div>
+    <input type="password" id="pIn" maxlength="4" inputmode="numeric" placeholder="••••" oninput="checkAuto()">
+    <button type="button" class="btn" ontouchstart="doLogin()" onclick="doLogin()">&#1583;&#1582;&#1608;&#1604; &#1587;&#1585;&#1610;&#1593;</button>
   </div>
 </div>
 
@@ -59,35 +58,47 @@
       <div id="mList">...</div>
     </div>
     <div style="display:flex; gap:8px;">
-      <div class="ibtn" role="button" onclick="doClear()" style="width:36px; height:36px; font-size:14px;">&#129529;</div>
-      <div class="ibtn" role="button" onclick="doLogout()" style="width:36px; height:36px; font-size:14px;">&#128682;</div>
+      <button type="button" class="ibtn" onclick="doClear()" style="width:36px; height:36px; font-size:14px;">&#129529;</button>
+      <button type="button" class="ibtn" onclick="doLogout()" style="width:36px; height:36px; font-size:14px;">&#128682;</button>
     </div>
   </header>
   <div id="msgs"></div>
   <div id="recBar">&#128308; <span id="tmr">0:00</span> / 0:50</div>
   <div class="bar">
-    <div class="ibtn" role="button" onclick="doPing()" style="border-color:#ffa600; color:#ffa600;">&#128276;</div>
-    <div class="ibtn" role="button" id="mic" onclick="doMic()">&#127908;</div>
+    <button type="button" class="ibtn" onclick="doPing()" style="border-color:#ffa600; color:#ffa600;">&#128276;</button>
+    <button type="button" class="ibtn" id="mic" onclick="doMic()">&#127908;</button>
     <input type="text" id="txt" placeholder="..." onkeypress="if(event.key==='Enter') doSend()">
-    <div class="ibtn" role="button" onclick="doSend()" style="background:#00f2fe; color:#000; border:none;">&#10148;</div>
+    <button type="button" class="ibtn" onclick="doSend()" style="background:#00f2fe; color:#000; border:none;">&#10148;</button>
   </div>
 </div>
 
 <script>
 const DB = "https://googleapis.com";
-let usr = "", rm = "", poll = null, seen = new Set(), first = true, mr, chunks = [], isRec = false, iv, sec = 0;
+let usr = "", rm = "", poll = null, seen = new Set(), first = true, mr, chunks = [], isRec = false, iv, sec = 0, locked = false;
 
 function toEn(s) {
   return s.replace(/[٠-٩]/g, function(d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); });
 }
 
+window.checkAuto = function() {
+  const u = document.getElementById("uIn").value.trim();
+  const r = document.getElementById("rIn").value.trim();
+  const p = toEn(document.getElementById("pIn").value.trim());
+  if (u && r && p.length === 4) {
+    document.getElementById("pIn").blur();
+    window.doLogin();
+  }
+};
+
 window.doLogin = function() {
+  if (locked) return;
   const u = document.getElementById("uIn").value.trim();
   const r = document.getElementById("rIn").value.trim();
   const p = toEn(document.getElementById("pIn").value.trim());
   if (!u) return alert("اكتب اسمك المستعار");
   if (!r) return alert("اكتب اسم الغرفة");
   if (p.length < 4) return alert("اكتب 4 أرقام للغرفة");
+  locked = true;
   localStorage.setItem("cu", u);
   localStorage.setItem("cr", r);
   localStorage.setItem("cp", p);
@@ -190,12 +201,3 @@ async function loadMsgs() {
       if (md.fields) {
         if (md.fields.title && md.fields.title.stringValue) document.getElementById("rTitle").textContent = md.fields.title.stringValue;
         if (md.fields.members && md.fields.members.arrayValue && md.fields.members.arrayValue.values) {
-          const l = md.fields.members.arrayValue.values.map(function(v) { return v.stringValue; });
-          document.getElementById("mList").textContent = "الأعضاء (" + l.length + "): " + l.join("، ");
-        }
-      }
-    }
-    const res = await fetch(DB + "/" + rm + "?pageSize=100");
-    if (!res.ok) return;
-    const data = await res.json();
-    const docs = data.documents || [];
