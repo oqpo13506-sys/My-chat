@@ -19,7 +19,6 @@
   input { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #30363d; background: #0d1117; color: #fff; font-size: 15px; margin-bottom: 14px; outline: none; }
   input:focus { border-color: #00f2fe; }
   .btn-primary { width: 100%; padding: 14px; border-radius: 12px; border: none; background: linear-gradient(90deg, #00f2fe, #4facfe); color: #000; font-weight: bold; font-size: 16px; cursor: pointer; }
-  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
   
   #chat-screen { display: none; flex-direction: column; height: 100dvh; }
   header { padding: 12px 16px; background: #161b22; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; align-items: center; padding-top: max(14px, env(safe-area-inset-top)); gap: 10px; }
@@ -59,7 +58,7 @@
       <input type="text" id="roomname-input" placeholder="...">
       <label>&#1585;&#1602;&#1605; &#1575;&#1604;&#1594;&#1585;&#1601;&#1577; (4 &#1571;&#1585;&#1602;&#1575;&#1605;)</label>
       <input type="password" id="room-pin" maxlength="4" inputmode="numeric" placeholder="••••">
-      <button type="button" class="btn-primary" id="join-btn" disabled>&#1580;&#1575;&#1585;&#1610; &#1575;&#1604;&#1575;&#1578;&#1589;&#1575;&#1604;...</button>
+      <button type="button" class="btn-primary" id="join-btn" onclick="handleJoin()">&#1583;&#1582;&#1608;&#1604; &#1587;&#1585;&#1610;&#1593;</button>
     </div>
   </div>
 
@@ -70,47 +69,52 @@
         <div class="members-list" id="members-display">&#1575;&#1604;&#1571;&#1593;&#1590;&#1575;&#1569;: ...</div>
       </div>
       <div class="header-actions">
-        <button type="button" class="icon-btn" id="clear-btn" title="مسح الغرفة" style="width:36px; height:36px; font-size:14px;">&#129529;</button>
-        <button type="button" class="icon-btn" id="exit-btn" title="خروج" style="width:36px; height:36px; font-size:14px;">&#128682;</button>
+        <button type="button" class="icon-btn" onclick="clearRoom()" title="مسح الغرفة" style="width:36px; height:36px; font-size:14px;">&#129529;</button>
+        <button type="button" class="icon-btn" onclick="exitRoom()" title="خروج" style="width:36px; height:36px; font-size:14px;">&#128682;</button>
       </div>
     </header>
     <div id="messages"></div>
     <div id="rec-bar">&#128308; &#1580;&#1575;&#1585;&#1610; &#1575;&#1604;&#1578;&#1587;&#1580;&#1610;&#1604;... <span id="rec-timer">0:00</span> / 0:50</div>
     <div class="input-bar">
-      <button type="button" class="icon-btn ping" id="ping-btn">&#128276;</button>
-      <button type="button" class="icon-btn" id="mic-btn">&#127908;</button>
-      <input type="text" id="msg-input" placeholder="...">
-      <button type="button" class="icon-btn" id="send-btn" style="background:#00f2fe; color:#000; border:none;">&#10148;</button>
+      <button type="button" class="icon-btn ping" onclick="sendPing()">&#128276;</button>
+      <button type="button" class="icon-btn" id="mic-btn" onclick="toggleMic()">&#127908;</button>
+      <input type="text" id="msg-input" placeholder="..." onkeypress="if(event.key==='Enter') sendText()">
+      <button type="button" class="icon-btn" onclick="sendText()" style="background:#00f2fe; color:#000; border:none;">&#10148;</button>
     </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, limit, deleteDoc, doc, getDocs, setDoc, arrayUnion, serverTimestamp } from "https://gstatic.com";
+  <script>
+    const PROJECT_ID = "my-chat-3d9fe";
+    const BASE_URL = `https://googleapis.com{PROJECT_ID}/databases/(default)/documents`;
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDJD3H3WJLE_tuVB9ufHrYfNyFPsHq-AxA",
-      authDomain: "https://firebaseapp.com",
-      projectId: "my-chat-3d9fe",
-      storageBucket: "my-chat-3d9fe.firebasestorage.app",
-      messagingSenderId: "418324449408",
-      appId: "1:418324449408:web:31744ee4fa5f0342d93e65"
+    let currentUser = "", currentRoom = "", currentRoomName = "";
+    let pollTimer = null, lastKnownIds = new Set(), isFirstFetch = true;
+    let mediaRecorder, audioChunks = [], isRecording = false, recordInterval, secondsPassed = 0;
+
+    function toEnNum(s) { return s.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)); }
+
+    window.handleJoin = function() {
+      const name = document.getElementById("username-input").value.trim();
+      const rName = document.getElementById("roomname-input").value.trim();
+      const pin = toEnNum(document.getElementById("room-pin").value.trim());
+
+      if (!name) return alert("يرجى كتابة اسمك المستعار");
+      if (!rName) return alert("يرجى كتابة اسم الغرفة");
+      if (pin.length < 4) return alert("يرجى إدخال 4 أرقام للغرفة");
+
+      localStorage.setItem("chat_user", name);
+      localStorage.setItem("chat_rname", rName);
+      localStorage.setItem("chat_pin", pin);
+      enterChat(name, rName, pin);
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    window.exitRoom = function() {
+      if (pollTimer) clearInterval(pollTimer);
+      localStorage.clear();
+      location.reload();
+    };
 
-    let currentUser = "", currentRoom = "", currentRoomName = "", mediaRecorder, audioChunks = [], isRecording = false, recordInterval, secondsPassed = 0, isFirstLoad = true;
-
-    function toEnNum(s) {
-      return s.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-    }
-
-    const joinBtn = document.getElementById("join-btn");
-    joinBtn.disabled = false;
-    joinBtn.innerHTML = "&#1583;&#1582;&#1608;&#1604; &#1587;&#1585;&#1610;&#1593;";
-
-    async function startSession(name, rName, pin) {
+    async function enterChat(name, rName, pin) {
       currentUser = name;
       currentRoomName = rName;
       currentRoom = "room_" + pin;
@@ -120,33 +124,35 @@
       document.getElementById("room-title").textContent = rName;
       document.getElementById("members-display").textContent = "الأعضاء: " + name;
 
-      try {
-        const metaRef = doc(db, "rooms_meta", currentRoom);
-        await setDoc(metaRef, { title: rName, members: arrayUnion(currentUser) }, { merge: true });
+      await saveRoomMeta(rName, name);
+      await fetchMessages();
+      pollTimer = setInterval(fetchMessages, 2500);
+    }
 
-        onSnapshot(metaRef, (docSnap) => {
-          if (docSnap.exists()) {
-            const data = docSnap.data();
-            if (data.title) document.getElementById("room-title").textContent = data.title;
-            if (data.members && data.members.length > 0) {
-              document.getElementById("members-display").textContent = "الأعضاء (" + data.members.length + "): " + data.members.join("، ");
+    async function saveRoomMeta(rName, memberName) {
+      try {
+        const metaUrl = `${BASE_URL}/rooms_meta/${currentRoom}`;
+        const res = await fetch(metaUrl);
+        let members = [memberName];
+        let title = rName;
+        if (res.ok) {
+          const data = await res.json();
+          if (data.fields) {
+            if (data.fields.title && data.fields.title.stringValue) title = data.fields.title.stringValue;
+            if (data.fields.members && data.fields.members.arrayValue && data.fields.members.arrayValue.values) {
+              members = data.fields.members.arrayValue.values.map(v => v.stringValue);
+              if (!members.includes(memberName)) members.push(memberName);
             }
           }
+        }
+        await fetch(metaUrl, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fields: {
+              title: { stringValue: title },
+              members: { arrayValue: { values: members.map(m => ({ stringValue: m })) } }
+            }
+          })
         });
-
-        const q = query(collection(db, currentRoom), orderBy("timestamp", "asc"), limit(100));
-        onSnapshot(q, (snapshot) => {
-          const box = document.getElementById("messages");
-          box.innerHTML = "";
-          snapshot.forEach((docSnap) => {
-            const data = docSnap.data();
-            const isMe = data.sender === currentUser;
-            if (data.type === "ping") {
-              const div = document.createElement("div");
-              div.className = "ping-alert";
-              div.textContent = data.content;
-              box.appendChild(div);
-              if (!isFirstLoad && !isMe) playPingSound();
-            } else {
-              const div = document.createElement("div");
-              div.className = `msg ${isMe ? "me" : "other"}`;
+        document.getElementById("room-title").textContent = title;
