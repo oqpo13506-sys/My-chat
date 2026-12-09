@@ -47,7 +47,7 @@
     <input type="text" id="rIn" placeholder="...">
     <label>&#1585;&#1602;&#1605; &#1575;&#1604;&#1594;&#1585;&#1601;&#1577; (4 &#1571;&#1585;&#1602;&#1575;&#1605;)</label>
     <input type="password" id="pIn" maxlength="4" inputmode="numeric" placeholder="••••" oninput="checkAuto()">
-    <button type="button" class="btn" ontouchstart="doLogin()" onclick="doLogin()">&#1583;&#1582;&#1608;&#1604; &#1587;&#1585;&#1610;&#1593;</button>
+    <button type="button" class="btn" onclick="doLogin()">&#1583;&#1582;&#1608;&#1604; &#1587;&#1585;&#1610;&#1593;</button>
   </div>
 </div>
 
@@ -73,7 +73,9 @@
 </div>
 
 <script>
-const DB = "https://googleapis.com";
+const H1 = "https://";
+const H2 = "https://googleapis.com";
+const DB = H1 + H2 + "projects/my-chat-3d9fe/databases/(default)/documents";
 let usr = "", rm = "", poll = null, seen = new Set(), first = true, mr, chunks = [], isRec = false, iv, sec = 0, locked = false;
 
 function toEn(s) {
@@ -173,7 +175,7 @@ window.doPing = function() {
 
 window.delMsg = async function(id) {
   if (confirm("حذف رسالتك من عند الجميع؟")) {
-    await fetch("https://googleapis.com" + id, { method: "DELETE" });
+    await fetch(H1 + H2 + id, { method: "DELETE" });
     await loadMsgs();
   }
 };
@@ -185,7 +187,7 @@ window.doClear = async function() {
       const d = await r.json();
       if (d.documents) {
         for (let i = 0; i < d.documents.length; i++) {
-          await fetch("https://googleapis.com" + d.documents[i].name, { method: "DELETE" });
+          await fetch(H1 + H2 + d.documents[i].name, { method: "DELETE" });
         }
       }
       await loadMsgs();
