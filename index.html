@@ -164,16 +164,15 @@ async function toggleRec(){
   if(mediaRec&&mediaRec.state==="recording"){mediaRec.stop();clearInterval(recTimer);btn.classList.remove("mic-rec");btn.innerText="🎤";return;}
   try{
     var stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];
-    var mime=MediaRecorder.isTypeSupported("audio/mp4")?"audio/mp4":(MediaRecorder.isTypeSupported("audio/webm")?"audio/webm":"");
-    mediaRec=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
+    mediaRec=new MediaRecorder(stream);
     mediaRec.ondataavailable=function(e){if(e.data&&e.data.size>0)chunks.push(e.data);};
     mediaRec.onstop=function(){
       stream.getTracks().forEach(tr=>tr.stop());
-      var realType=mediaRec.mimeType||mime||"audio/mp4";
-      var blob=new Blob(chunks,{type:realType}),reader=new FileReader();
+      var mime=mediaRec.mimeType||"audio/mp4";
+      var blob=new Blob(chunks,{type:mime}),reader=new FileReader();
       reader.onloadend=function(){sendAudio(reader.result);};reader.readAsDataURL(blob);
     };
-    mediaRec.start(250);recSec=0;btn.classList.add("mic-rec");btn.innerText="50";
+    mediaRec.start();recSec=0;btn.classList.add("mic-rec");btn.innerText="50";
     recTimer=setInterval(function(){recSec++;btn.innerText=(50-recSec);if(recSec>=50)toggleRec();},1000);
   }catch(e){alert("يرجى السماح بالميكروفون");}
 }
@@ -198,6 +197,15 @@ async function fetchMsgs(){
     localMsgs=serverList.concat(failedLocal);localMsgs.sort((a,b)=>a.ts-b.ts);render();
   }catch(e){}
 }
+function b64ToUrl(dataUrl){
+  try{
+    var parts=dataUrl.split(",");
+    var mime=parts[0].match(/:(.*?);/)[1];
+    var bstr=atob(parts[1]),n=bstr.length,u8=new Uint8Array(n);
+    while(n--)u8[n]=bstr.charCodeAt(n);
+    return URL.createObjectURL(new Blob([u8],{type:mime}));
+  }catch(e){return dataUrl;}
+}
 function render(){
   var hash=JSON.stringify(localMsgs.map(m=>m.id+m.status));if(hash===lastHash)return;lastHash=hash;
   var box=document.getElementById("msgs"),isBottom=box.scrollHeight-box.scrollTop<=box.clientHeight+80;
@@ -214,7 +222,7 @@ function render(){
     var html="";
     if(!isMe)html+='<div class="sender">'+esc(m.u)+'</div>';
     if(m.rep)html+='<div class="q-box"><div class="q-name">'+esc(m.rep.name)+'</div><div>'+esc(m.rep.text)+'</div></div>';
-    if(m.type==="audio")html+='<audio controls playsinline src="'+m.t+'" onclick="event.stopPropagation()" ontouchstart="event.stopPropagation()"></audio>';
+    if(m.type==="audio")html+='<audio controls preload="metadata" playsinline src="'+b64ToUrl(m.t)+'" onclick="event.stopPropagation()" ontouchstart="event.stopPropagation()"></audio>';
     else html+='<div class="txt">'+esc(m.t)+'</div>';
     var stIcon="";
     if(isMe){
