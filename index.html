@@ -7,15 +7,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Majlisna</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; }
   body { background: #0d1117; color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-  #login { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; background: radial-gradient(circle at top, #16222a, #0d1117); }
-  .logo { width: 70px; height: 70px; border-radius: 18px; background: #161b22; border: 2px solid #00f2fe; display: flex; justify-content: center; align-items: center; font-size: 32px; margin-bottom: 14px; }
-  .card { width: 100%; max-width: 360px; background: #161b22; padding: 20px; border-radius: 20px; border: 1px solid #30363d; margin-top: 15px; }
-  label { display: block; font-size: 12px; color: #8b949e; margin-bottom: 6px; }
-  input { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #30363d; background: #0d1117; color: #fff; font-size: 16px; margin-bottom: 14px; outline: none; }
-  .btn { width: 100%; padding: 15px; border-radius: 12px; border: none; background: linear-gradient(90deg, #00f2fe, #4facfe); color: #000; font-weight: bold; font-size: 16px; text-align: center; cursor: pointer; display: block; }
-  #sysStatus { text-align: center; font-size: 12px; color: #8b949e; margin-top: 12px; }
+  #login { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; background: #0d1117; }
+  .card { width: 100%; max-width: 350px; background: #161b22; padding: 20px; border-radius: 18px; border: 1px solid #30363d; }
+  label { display: block; font-size: 13px; color: #8b949e; margin-bottom: 6px; }
+  input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #30363d; background: #0d1117; color: #fff; font-size: 16px; margin-bottom: 14px; outline: none; }
   #chat { display: none; flex-direction: column; height: 100dvh; }
   header { padding: 12px 16px; background: #161b22; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; align-items: center; padding-top: max(14px, env(safe-area-inset-top)); }
   #rTitle { font-weight: bold; font-size: 17px; color: #00f2fe; }
@@ -26,7 +23,7 @@
   .me { background: #0e3a47; border: 1px solid #00f2fe; align-self: flex-end; }
   .snd { font-size: 11px; color: #00f2fe; margin-bottom: 3px; font-weight: bold; }
   .ft { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 4px; font-size: 10px; color: #8b949e; }
-  .del { color: #ff7b72; font-size: 15px; cursor: pointer; padding: 2px 6px; }
+  .del { color: #ff7b72; font-size: 14px; cursor: pointer; }
   .ping { align-self: center; background: rgba(255,166,0,0.15); border: 1px solid #ffa600; color: #ffa600; padding: 8px 16px; border-radius: 20px; font-size: 13px; }
   #recBar { display: none; background: rgba(218,54,51,0.2); color: #ff7b72; text-align: center; padding: 6px; font-size: 13px; }
   .bar { padding: 10px 12px; background: #161b22; border-top: 1px solid #30363d; display: flex; align-items: center; gap: 8px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
@@ -39,17 +36,14 @@
 <body>
 
 <div id="login">
-  <div class="logo">&#128172;</div>
-  <h2>&#1583;&#1585;&#1583;&#1588;&#1577; &#1582;&#1575;&#1589;&#1577;</h2>
+  <h2 style="margin-bottom:16px;">&#1583;&#1582;&#1608;&#1604; &#1605;&#1576;&#1575;&#1588;&#1585; &#1604;&#1604;&#1594;&#1585;&#1601;&#1577;</h2>
   <div class="card">
-    <label>&#1575;&#1587;&#1605;&#1603; &#1575;&#1604;&#1605;&#1587;&#1578;&#1593;&#1575;&#1585;</label>
+    <label>&#1575;&#1587;&#1605;&#1603;</label>
     <input type="text" id="uIn" placeholder="...">
     <label>&#1575;&#1587;&#1605; &#1575;&#1604;&#1594;&#1585;&#1601;&#1577;</label>
     <input type="text" id="rIn" placeholder="...">
-    <label>&#1585;&#1602;&#1605; &#1575;&#1604;&#1594;&#1585;&#1601;&#1577; (4 &#1571;&#1585;&#1602;&#1575;&#1605;)</label>
-    <input type="password" id="pIn" maxlength="4" inputmode="numeric" placeholder="••••">
-    <button type="button" class="btn" onclick="doLogin()">&#1583;&#1582;&#1608;&#1604; &#1587;&#1585;&#1610;&#1593;</button>
-    <div id="sysStatus">&#1580;&#1575;&#1585;&#1610; &#1575;&#1604;&#1578;&#1581;&#1605;&#1610;&#1604;...</div>
+    <label>&#1585;&#1602;&#1605; &#1575;&#1604;&#1594;&#1585;&#1601;&#1577; (4 &#1571;&#1585;&#1602;&#1575;&#1605; - &#1610;&#1601;&#1578;&#1581; &#1578;&#1604;&#1602;&#1575;&#1574;&#1610;&#1575;&#1611;)</label>
+    <input type="tel" id="pIn" maxlength="4" placeholder="1234" oninput="autoGo()">
   </div>
 </div>
 
@@ -75,122 +69,135 @@
 </div>
 
 <script>
-const ROOT = "https://" + "firestore" + ".googleapis" + ".com/v1/";
-const DB = ROOT + "projects/my-chat-3d9fe/databases/(default)/documents";
-let usr = "", rm = "", poll = null, seen = new Set(), first = true, mr, chunks = [], isRec = false, iv, sec = 0;
+var P1 = "https:" + "//";
+var P2 = "https://googleapis.com" + "/v1/";
+var DB = P1 + P2 + "projects/my-chat-3d9fe/databases/(default)/documents";
+var usr = "", rm = "", poll = null, seen = {}, first = true, mr = null, chunks = [], isRec = false, iv = null, sec = 0;
 
-function toEn(s) {
-  return s.replace(/[٠-٩]/g, function(d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
-          .replace(/[۰-۹]/g, function(d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); });
+function fixNum(s) {
+  var a = ["\u0660","\u0661","\u0662","\u0663","\u0664","\u0665","\u0666","\u0667","\u0668","\u0669"];
+  for (var i = 0; i < 10; i++) { s = s.split(a[i]).join(i); }
+  return s;
 }
 
-window.doLogin = function() {
-  const u = document.getElementById("uIn").value.trim();
-  const r = document.getElementById("rIn").value.trim();
-  const p = toEn(document.getElementById("pIn").value.trim());
-  if (!u) return alert("اكتب اسمك المستعار");
-  if (!r) return alert("اكتب اسم الغرفة");
-  if (p.length < 4) return alert("اكتب 4 أرقام للغرفة");
-  localStorage.setItem("cu", u);
-  localStorage.setItem("cr", r);
-  localStorage.setItem("cp", p);
-  openRoom(u, r, p);
-};
+function autoGo() {
+  var u = document.getElementById("uIn").value.trim();
+  var r = document.getElementById("rIn").value.trim();
+  var p = fixNum(document.getElementById("pIn").value.trim());
+  if (p.length === 4) {
+    if (!u) u = "User";
+    if (!r) r = "Room " + p;
+    localStorage.setItem("cu", u);
+    localStorage.setItem("cr", r);
+    localStorage.setItem("cp", p);
+    startApp(u, r, p);
+  }
+}
 
-window.doLogout = function() {
+function doLogout() {
   if (poll) clearInterval(poll);
   localStorage.clear();
   location.reload();
-};
+}
 
-async function openRoom(u, r, p) {
+function startApp(u, r, p) {
   usr = u;
   rm = "room_" + p;
   document.getElementById("login").style.display = "none";
   document.getElementById("chat").style.display = "flex";
   document.getElementById("rTitle").textContent = r;
-  document.getElementById("mList").textContent = "الأعضاء: " + u;
-  await syncMeta(r, u);
-  await loadMsgs();
-  poll = setInterval(loadMsgs, 2500);
+  document.getElementById("mList").textContent = u;
+  saveMeta(r, u);
+  getMsgs();
+  poll = setInterval(getMsgs, 2500);
 }
 
-async function syncMeta(r, u) {
-  try {
-    const mUrl = DB + "/rooms_meta/" + rm;
-    const res = await fetch(mUrl);
-    let ms = [u], t = r;
-    if (res.ok) {
-      const d = await res.json();
-      if (d.fields) {
-        if (d.fields.title && d.fields.title.stringValue) t = d.fields.title.stringValue;
-        if (d.fields.members && d.fields.members.arrayValue && d.fields.members.arrayValue.values) {
-          ms = d.fields.members.arrayValue.values.map(function(v) { return v.stringValue; });
-          if (ms.indexOf(u) === -1) ms.push(u);
-        }
+function saveMeta(r, u) {
+  var url = DB + "/rooms_meta/" + rm;
+  fetch(url).then(function(res) { return res.ok ? res.json() : null; }).then(function(d) {
+    var ms = [u], t = r;
+    if (d && d.fields) {
+      if (d.fields.title && d.fields.title.stringValue) t = d.fields.title.stringValue;
+      if (d.fields.members && d.fields.members.arrayValue && d.fields.members.arrayValue.values) {
+        ms = d.fields.members.arrayValue.values.map(function(v) { return v.stringValue; });
+        if (ms.indexOf(u) === -1) ms.push(u);
       }
     }
-    const vals = ms.map(function(x) { return { stringValue: x }; });
-    await fetch(mUrl, {
+    var vals = ms.map(function(x) { return { stringValue: x }; });
+    fetch(url, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ fields: { title: { stringValue: t }, members: { arrayValue: { values: vals } } } })
     });
     document.getElementById("rTitle").textContent = t;
-    document.getElementById("mList").textContent = "الأعضاء (" + ms.length + "): " + ms.join("، ");
-  } catch (e) {}
+    document.getElementById("mList").textContent = ms.join(" - ");
+  });
 }
 
-async function postMsg(tp, ct) {
-  try {
-    const res = await fetch(DB + "/" + rm, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fields: { sender: { stringValue: usr }, type: { stringValue: tp }, content: { stringValue: ct }, ts: { integerValue: Date.now().toString() } } })
-    });
-    if (!res.ok) alert("خطأ في الإرسال");
-    else await loadMsgs();
-  } catch (e) { alert("تعذر الاتصال"); }
+function sendDoc(tp, ct) {
+  fetch(DB + "/" + rm, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ fields: { sender: { stringValue: usr }, type: { stringValue: tp }, content: { stringValue: ct }, ts: { integerValue: String(Date.now()) } } })
+  }).then(function(res) {
+    if (!res.ok) alert("Error");
+    else getMsgs();
+  });
 }
 
-window.doSend = function() {
-  const i = document.getElementById("txt");
-  const v = i.value.trim();
-  if (v) { i.value = ""; postMsg("text", v); }
-};
+function doSend() {
+  var i = document.getElementById("txt");
+  var v = i.value.trim();
+  if (v) { i.value = ""; sendDoc("text", v); }
+}
 
-window.doPing = function() {
-  postMsg("ping", "🔔 " + usr + " أرسل تنبيه بنق!");
-};
+function doPing() {
+  sendDoc("ping", "PING: " + usr);
+}
 
-window.delMsg = async function(id) {
-  if (confirm("حذف رسالتك من عند الجميع؟")) {
-    await fetch(ROOT + id, { method: "DELETE" });
-    await loadMsgs();
-  }
-};
+function delMsg(id) {
+  fetch(P1 + P2 + id, { method: "DELETE" }).then(function() { getMsgs(); });
+}
 
-window.doClear = async function() {
-  if (confirm("مسح جميع رسائل الغرفة؟")) {
-    const r = await fetch(DB + "/" + rm + "?pageSize=100");
-    if (r.ok) {
-      const d = await r.json();
-      if (d.documents) {
-        for (let i = 0; i < d.documents.length; i++) {
-          await fetch(ROOT + d.documents[i].name, { method: "DELETE" });
-        }
-      }
-      await loadMsgs();
+function doClear() {
+  fetch(DB + "/" + rm + "?pageSize=100").then(function(r) { return r.json(); }).then(function(d) {
+    if (d && d.documents) {
+      d.documents.forEach(function(doc) { fetch(P1 + P2 + doc.name, { method: "DELETE" }); });
     }
-  }
-};
+    setTimeout(getMsgs, 500);
+  });
+}
 
-async function loadMsgs() {
-  try {
-    const mrRes = await fetch(DB + "/rooms_meta/" + rm);
-    if (mrRes.ok) {
-      const md = await mrRes.json();
-      if (md.fields) {
-        if (md.fields.title && md.fields.title.stringValue) document.getElementById("rTitle").textContent = md.fields.title.stringValue;
-        if (md.fields.members && md.fields.members.arrayValue && md.fields.members.arrayValue.values) {
-          const l = md.fields.members.arrayValue.values.map(function(v) { return v.stringValue; });
+function getMsgs() {
+  fetch(DB + "/rooms_meta/" + rm).then(function(r) { return r.ok ? r.json() : null; }).then(function(md) {
+    if (md && md.fields) {
+      if (md.fields.title) document.getElementById("rTitle").textContent = md.fields.title.stringValue;
+      if (md.fields.members && md.fields.members.arrayValue && md.fields.members.arrayValue.values) {
+        var l = md.fields.members.arrayValue.values.map(function(v) { return v.stringValue; });
+        document.getElementById("mList").textContent = l.join(" - ");
+      }
+    }
+  });
+
+  fetch(DB + "/" + rm + "?pageSize=100").then(function(r) { return r.ok ? r.json() : null; }).then(function(data) {
+    if (!data) return;
+    var docs = data.documents || [];
+    docs.sort(function(a, b) { return Number(a.fields.ts.integerValue) - Number(b.fields.ts.integerValue); });
+    var box = document.getElementById("msgs");
+    var sc = (box.scrollTop + box.clientHeight >= box.scrollHeight - 60) || first;
+    box.innerHTML = "";
+    docs.forEach(function(d) {
+      var f = d.fields, id = d.name, s = f.sender.stringValue, tp = f.type.stringValue, ct = f.content.stringValue, ts = Number(f.ts.integerValue), me = (s === usr);
+      if (!seen[id] && !first && !me && tp === "ping") beep();
+      seen[id] = true;
+      if (tp === "ping") {
+        var dv = document.createElement("div");
+        dv.className = "ping";
+        dv.textContent = ct;
+        box.appendChild(dv);
+      } else {
+        var dv = document.createElement("div");
+        dv.className = "msg " + (me ? "me" : "other");
+        var tm = new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        var bd = (tp === "audio") ? '<audio controls src="' + ct + '"></audio>' : "<div>" + ct + "</div>";
+        var dl = me ? '<span class="del" onclick="delMsg(\'' + id + '\')">&#128465;</span>' : "";
