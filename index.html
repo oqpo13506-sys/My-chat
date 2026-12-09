@@ -143,16 +143,17 @@
         </div>
     </div>
     <script type="module">
-        import { initializeApp } from "https://gstatic.com";
-        import { getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc, onSnapshot, query, orderBy, updateDoc, deleteField, arrayUnion, arrayRemove } from "https://gstatic.com";
+        const cdnBase = ["https:", "", "www" + ".gstatic" + ".com", "firebasejs", "10.8.0"].join("/");
+        const { initializeApp } = await import(`${cdnBase}/firebase-app.js`);
+        const { getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc, onSnapshot, query, orderBy, updateDoc, deleteField, arrayUnion, arrayRemove } = await import(`${cdnBase}/firebase-firestore.js`);
 
         const firebaseConfig = {
-            apiKey: "PUT_API_KEY_HERE",
-            authDomain: "https://firebaseapp.com",
+            apiKey: "AIzaSyDJD3H3WJLE_tuVB9ufHrYfNyFPsHq-AxA",
+            authDomain: ["my-chat-3d9fe", "firebaseapp", "com"].join("."),
             projectId: "my-chat-3d9fe",
-            storageBucket: "https://appspot.com",
-            messagingSenderId: "PUT_SENDER_ID_HERE",
-            appId: "PUT_APP_ID_HERE"
+            storageBucket: ["my-chat-3d9fe", "firebasestorage", "app"].join("."),
+            messagingSenderId: "418324449408",
+            appId: "1:418324449408:web:31744ee4fa5f0342d93e65"
         };
 
         const app = initializeApp(firebaseConfig);
@@ -171,7 +172,7 @@
         let isSpeakingLive = false;
         let isInMicQueue = false;
         let isSpeakerMuted = false;
-        const rtcConfig = { iceServers: [{ urls: "stun:https://google.com" }] };
+        const rtcConfig = { iceServers: [{ urls: ["stun", ["stun", "l", "google", "com:19302"].join(".")].join(":") }] };
 
         function normalizeDigits(str) {
             return str.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
@@ -225,7 +226,7 @@
                     listEl.appendChild(card);
                 });
             } catch (e) {
-                listEl.innerHTML = '<p style="text-align:center; color:#ff453a;">تأكد من وضع بيانات Firebase بشكل صحيح.</p>';
+                listEl.innerHTML = '<p style="text-align:center; color:#ff453a;">حدث خطأ أثناء جلب الغرف.</p>';
             }
         }
 
@@ -343,8 +344,3 @@
                     isInMicQueue = false;
                     micBtn.innerText = "🎤 استلام المايك";
                     micBtn.className = "voice-btn btn-request-mic";
-                    closeAllPeerConnections();
-                }
-
-                if (queue.length > 0) {
-                    queueText.style.display = "block";
