@@ -84,7 +84,7 @@
   <section id="loginScreen" class="screen active">
     <header class="topbar">
       <div class="topbar-title"><span class="dot-live"></span> دردشتي الخاصة</div>
-      <button type="button" id="openAdminBtn" class="btn-sm">⚙️ الإعدادات</button>
+      <button type="button" id="openAdminBtn" class="btn-sm" onclick="openAdminModal()">⚙️ الإعدادات</button>
     </header>
 
     <div class="login-wrap">
@@ -101,7 +101,7 @@
           <label for="roomNameInput">اسم الغرفة</label>
           <input id="roomNameInput" type="text" placeholder="اسم الغرفة (يُثبّت لأول منشئ)..." autocomplete="off" />
         </div>
-        <button type="button" id="joinBtn" class="btn-main">دخول الغرفة</button>
+        <button type="button" id="joinBtn" class="btn-main" onclick="handleJoinRoom()">دخول الغرفة</button>
       </div>
     </div>
   </section>
@@ -112,7 +112,7 @@
         <span class="dot-live"></span>
         <span id="activeRoomTitle">الغرفة</span>
       </div>
-      <button type="button" id="leaveBtn" class="btn-sm btn-danger">خروج</button>
+      <button type="button" id="leaveBtn" class="btn-sm btn-danger" onclick="handleLeaveRoom()">خروج</button>
     </header>
 
     <div class="members-bar">
@@ -125,66 +125,93 @@
     <div id="liveBanner" class="live-banner"></div>
 
     <footer class="bottom-bar">
-      <button type="button" id="sendBtn" class="icon-btn btn-send" title="إرسال">➤</button>
-      <input id="msgInput" class="msg-input" type="text" placeholder="اكتب رسالة..." autocomplete="off" />
-      <button type="button" id="recBtn" class="icon-btn btn-rec" title="رسالة صوتية (30 ثانية)">
+      <button type="button" id="sendBtn" class="icon-btn btn-send" title="إرسال" onclick="sendTextMessage()">➤</button>
+      <input id="msgInput" class="msg-input" type="text" placeholder="اكتب رسالة..." autocomplete="off" onkeydown="if(event.key==='Enter') sendTextMessage()" />
+      <button type="button" id="recBtn" class="icon-btn btn-rec" title="رسالة صوتية (30 ثانية)" onclick="toggleVoiceRecord()">
         <span id="recTimer" class="rec-timer">30</span>
         🎙️
       </button>
-      <button type="button" id="liveMicBtn" class="icon-btn btn-mic-live" title="تحدث مباشر بالمايك">🎤</button>
+      <button type="button" id="liveMicBtn" class="icon-btn btn-mic-live" title="تحدث مباشر بالمايك" onclick="toggleLiveMic()">🎤</button>
     </footer>
   </section>
 
   <div id="adminModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-head">
-  <script type="module">
-    const P = 'https:';
-    const H1 = ['www', 'gstatic', 'com'].join('.');
-    const H2 = ['my-chat-3d9fe', 'firebaseapp', 'com'].join('.');
-    const H3 = ['my-chat-3d9fe-default-rtdb', 'firebaseio', 'com'].join('.');
-    const H4 = ['my-chat-3d9fe', 'firebasestorage', 'app'].join('.');
-    const BASE_SDK = [P, '', H1, 'firebasejs', '10.12.2', ''].join('/');
+        <span>⚙️ الإعدادات وإدارة الغرف</span>
+        <button type="button" id="closeAdminBtn" class="btn-sm" onclick="closeAdminModal()">إغلاق</button>
+      </div>
 
-    const $ = (id) => document.getElementById(id);
-    const toastEl = $('toast');
+      <div id="adminPinView" class="modal-body">
+        <div class="field">
+          <label for="adminPinInput">أدخل الرمز السري للمشرف</label>
+          <input id="adminPinInput" type="password" inputmode="numeric" placeholder="••••" />
+        </div>
+        <button type="button" id="verifyPinBtn" class="btn-main" onclick="verifyAdminPin()">دخول لوحة الإعدادات</button>
+      </div>
+
+      <div id="adminPanelView" class="modal-body" style="display:none;">
+        <div style="font-size:13px; color:var(--muted);">الغرف المفتوحة حالياً في قاعدة البيانات:</div>
+        <div id="adminRoomsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var P = 'https:';
+    var H1 = ['www', 'gstatic', 'com'].join('.');
+    var H2 = ['my-chat-3d9fe', 'firebaseapp', 'com'].join('.');
+    var H3 = ['my-chat-3d9fe-default-rtdb', 'firebaseio', 'com'].join('.');
+    var H4 = ['my-chat-3d9fe', 'firebasestorage', 'app'].join('.');
+    var BASE_COMPAT = [P, '', H1, 'firebasejs', '10.12.2', ''].join('/');
+
+    function $(id) { return document.getElementById(id); }
+
     function showToast(txt) {
-      toastEl.textContent = txt;
-      toastEl.style.display = 'block';
-      clearTimeout(toastEl._t);
-      toastEl._t = setTimeout(() => { toastEl.style.display = 'none'; }, 3500);
+      var t = $('toast');
+      t.textContent = txt;
+      t.style.display = 'block';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(function() { t.style.display = 'none'; }, 3500);
     }
 
     function normalizeCode(str) {
-      const ar = '٠١٢٣٤٥٦٧٨٩';
-      return str.trim().replace(/[٠-٩]/g, d => ar.indexOf(d)).toLowerCase();
+      var ar = '٠١٢٣٤٥٦٧٨٩';
+      return (str || '').trim().replace(/[٠-٩]/g, function(d) { return ar.indexOf(d); }).toLowerCase();
     }
 
     function switchScreen(id) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      var screens = document.querySelectorAll('.screen');
+      for (var i = 0; i < screens.length; i++) {
+        screens[i].classList.remove('active');
+      }
       $(id).classList.add('active');
     }
 
-    // ربط أزرار الواجهة فوراً لضمان استجابتها في سفاري دون انتظار الشبكة
-    $('openAdminBtn').addEventListener('click', () => {
+    function openAdminModal() {
       $('adminPinInput').value = '';
       $('adminPinView').style.display = 'flex';
       $('adminPanelView').style.display = 'none';
       $('adminModal').classList.add('open');
-    });
+    }
 
-    $('closeAdminBtn').addEventListener('click', () => {
+    function closeAdminModal() {
       $('adminModal').classList.remove('open');
-    });
+    }
 
-    let db = null;
-    let fb = null;
+    var db = null;
 
-    (async () => {
-      try {
-        const appMod = await import(BASE_SDK + 'firebase-app.js');
-        const dbMod = await import(BASE_SDK + 'firebase-database.js');
-        const firebaseConfig = {
+    function loadScript(src, cb) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = cb;
+      s.onerror = function() { showToast('تعذر الاتصال بخادم Firebase'); };
+      document.head.appendChild(s);
+    }
+
+    loadScript(BASE_COMPAT + 'firebase-app-compat.js', function() {
+      loadScript(BASE_COMPAT + 'firebase-database-compat.js', function() {
+        var firebaseConfig = {
           apiKey: "AIzaSyDJD3H3WJLE_tuVB9ufHrYfNyFPsHq-AxA",
           authDomain: H2,
           databaseURL: [P, '', H3].join('/'),
@@ -193,21 +220,20 @@
           messagingSenderId: "418324449408",
           appId: "1:418324449408:web:31744ee4fa5f0342d93e65"
         };
-        const app = appMod.initializeApp(firebaseConfig);
-        db = dbMod.getDatabase(app);
-        fb = dbMod;
-      } catch (e) {
-        showToast('تعذر تحميل مكتبة الاتصال، تحقق من الإنترنت');
-      }
-    })();
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.database();
+      });
+    });
 
-    let state = {
+    var state = {
       uid: 'u_' + Math.random().toString(36).slice(2, 10),
       nick: '',
       roomCode: '',
       roomName: '',
       isHiddenAdmin: false,
-      unsubs: [],
+      refs: [],
       localStream: null,
       peers: {},
       micLive: false,
@@ -216,123 +242,126 @@
       recInterval: null
     };
 
-    // 1. الدخول إلى الغرفة وتثبيت الاسم لأول منشئ
-    $('joinBtn').addEventListener('click', async () => {
-      const nick = $('nickInput').value.trim();
-      const rawCode = $('codeInput').value.trim();
-      const inputRoomName = $('roomNameInput').value.trim();
+    function handleJoinRoom() {
+      var nick = $('nickInput').value.trim();
+      var rawCode = $('codeInput').value.trim();
+      var inputRoomName = $('roomNameInput').value.trim();
 
       if (!nick) return showToast('يرجى إدخال الاسم المستعار');
       if (!rawCode) return showToast('يرجى إدخال رقم الدخول');
-      if (!db || !fb) return showToast('جاري الاتصال بالخادم، حاول بعد لحظة...');
+      if (!db) return showToast('جاري تهيئة الاتصال، اضغط مرة أخرى بعد ثانية...');
 
-      const code = normalizeCode(rawCode);
-      const roomMetaRef = fb.ref(db, `rooms/${code}/meta`);
+      var code = normalizeCode(rawCode);
+      var metaRef = db.ref('rooms/' + code + '/meta');
 
-      try {
-        const snap = await fb.get(roomMetaRef);
-        let finalRoomName = '';
-
+      metaRef.once('value').then(function(snap) {
+        var finalRoomName = '';
         if (snap.exists() && snap.val().name) {
           finalRoomName = snap.val().name;
           if (inputRoomName && inputRoomName !== finalRoomName) {
-            showToast(`تم تثبيت اسم الغرفة الأصلي: ${finalRoomName}`);
+            showToast('تم تثبيت اسم الغرفة الأصلي: ' + finalRoomName);
           }
+          enterRoom(code, finalRoomName, nick, false);
         } else {
           if (!inputRoomName) return showToast('أنت أول من يفتح هذا الرمز، اكتب اسم الغرفة');
           finalRoomName = inputRoomName;
-          await fb.set(roomMetaRef, {
+          metaRef.set({
             name: finalRoomName,
             creator: nick,
             createdAt: Date.now()
+          }).then(function() {
+            enterRoom(code, finalRoomName, nick, false);
           });
         }
+      }).catch(function() {
+        showToast('تعذر الدخول: تأكد من تفعيل Realtime Database وقواعد القراءة والكتابة');
+      });
+    }
 
-        enterRoom(code, finalRoomName, nick, false);
-      } catch (err) {
-        showToast('خطأ في قاعدة البيانات: تأكد من تفعيل Realtime Database وقواعد القراءة/الكتابة');
-      }
-    });
-
-    // 2. الدخول الفعلي للغرفة (عادي أو مشرف مخفي)
-    async function enterRoom(code, roomName, nick, isHiddenAdmin) {
+    function enterRoom(code, roomName, nick, isHiddenAdmin) {
       state.roomCode = code;
       state.roomName = roomName;
       state.nick = nick;
       state.isHiddenAdmin = isHiddenAdmin;
 
-      $('activeRoomTitle').textContent = isHiddenAdmin ? `${roomName} (مشرف مخفي)` : roomName;
+      $('activeRoomTitle').textContent = isHiddenAdmin ? (roomName + ' (مشرف مخفي)') : roomName;
       switchScreen('roomScreen');
 
       if (!isHiddenAdmin) {
-        const myMemberRef = fb.ref(db, `rooms/${code}/members/${state.uid}`);
-        await fb.set(myMemberRef, { name: nick, speaking: false, joinedAt: Date.now() });
-        fb.onDisconnect(myMemberRef).remove();
+        var myMemberRef = db.ref('rooms/' + code + '/members/' + state.uid);
+        myMemberRef.set({ name: nick, speaking: false, joinedAt: Date.now() });
+        myMemberRef.onDisconnect().remove();
       }
 
-      const unsubMembers = fb.onValue(fb.ref(db, `rooms/${code}/members`), (snap) => {
-        const listEl = $('membersList');
+      var membersRef = db.ref('rooms/' + code + '/members');
+      membersRef.on('value', function(snap) {
+        var listEl = $('membersList');
         listEl.innerHTML = '';
-        const data = snap.val() || {};
-        const entries = Object.entries(data);
-        $('membersCount').textContent = `المتواجدون (${entries.length}):`;
+        var data = snap.val() || {};
+        var keys = Object.keys(data);
+        $('membersCount').textContent = 'المتواجدون (' + keys.length + '):';
 
-        let activeSpeakers = [];
-        entries.forEach(([uid, m]) => {
-          const chip = document.createElement('span');
+        var activeSpeakers = [];
+        keys.forEach(function(uid) {
+          var m = data[uid];
+          var chip = document.createElement('span');
           chip.className = 'member-chip' + (m.speaking ? ' speaking' : '');
           chip.textContent = (m.speaking ? '🔊 ' : '👤 ') + m.name;
           listEl.appendChild(chip);
           if (m.speaking) activeSpeakers.push(m.name);
         });
 
-        const banner = $('liveBanner');
+        var banner = $('liveBanner');
         if (activeSpeakers.length > 0) {
-          banner.textContent = `🎙️ يتحدث الآن مباشرة: ${activeSpeakers.join(' ، ')}`;
+          banner.textContent = '🎙️ يتحدث الآن مباشرة: ' + activeSpeakers.join(' ، ');
           banner.classList.add('show');
         } else {
           banner.classList.remove('show');
         }
       });
-      state.unsubs.push(unsubMembers);
+      state.refs.push(membersRef);
 
-      const unsubMsgs = fb.onValue(fb.ref(db, `rooms/${code}/messages`), (snap) => {
-        const chatEl = $('chatArea');
+      var msgsRef = db.ref('rooms/' + code + '/messages');
+      msgsRef.on('value', function(snap) {
+        var chatEl = $('chatArea');
         chatEl.innerHTML = '';
-        const data = snap.val() || {};
-        Object.entries(data).forEach(([msgId, msg]) => {
-          const div = document.createElement('div');
-          const isMine = msg.uid === state.uid && !state.isHiddenAdmin;
+        var data = snap.val() || {};
+        Object.keys(data).forEach(function(msgId) {
+          var msg = data[msgId];
+          var div = document.createElement('div');
+          var isMine = (msg.uid === state.uid) && !state.isHiddenAdmin;
           div.className = 'msg' + (isMine ? ' mine' : '');
 
-          const head = document.createElement('div');
+          var head = document.createElement('div');
           head.className = 'msg-head';
-          const senderSpan = document.createElement('span');
+          var senderSpan = document.createElement('span');
           senderSpan.textContent = msg.sender;
           head.appendChild(senderSpan);
 
           if (state.isHiddenAdmin || isMine) {
-            const delBtn = document.createElement('button');
+            var delBtn = document.createElement('button');
             delBtn.className = 'del-msg-btn';
             delBtn.textContent = 'حذف';
-            delBtn.addEventListener('click', () => fb.remove(fb.ref(db, `rooms/${code}/messages/${msgId}`)));
+            delBtn.onclick = function() {
+              db.ref('rooms/' + code + '/messages/' + msgId).remove();
+            };
             head.appendChild(delBtn);
           }
           div.appendChild(head);
 
           if (msg.type === 'audio' && msg.audioData) {
-            const audio = document.createElement('audio');
+            var audio = document.createElement('audio');
             audio.controls = true;
             audio.src = msg.audioData;
             div.appendChild(audio);
           } else {
-            const body = document.createElement('div');
+            var body = document.createElement('div');
             body.className = 'msg-body';
             body.textContent = msg.text;
             div.appendChild(body);
           }
 
-          const time = document.createElement('div');
+          var time = document.createElement('div');
           time.className = 'msg-time';
           time.textContent = new Date(msg.ts || Date.now()).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
           div.appendChild(time);
@@ -341,47 +370,48 @@
         });
         chatEl.scrollTop = chatEl.scrollHeight;
       });
-      state.unsubs.push(unsubMsgs);
+      state.refs.push(msgsRef);
 
       setupWebRTCSignaling(code);
     }
 
-    // 3. إرسال رسالة نصية
-    async function sendTextMessage() {
-      const input = $('msgInput');
-      const text = input.value.trim();
-      if (!text || !state.roomCode) return;
+    function sendTextMessage() {
+      var input = $('msgInput');
+      var text = input.value.trim();
+      if (!text || !state.roomCode || !db) return;
       input.value = '';
-      await fb.push(fb.ref(db, `rooms/${state.roomCode}/messages`), {
+      db.ref('rooms/' + state.roomCode + '/messages').push({
         uid: state.uid,
         sender: state.isHiddenAdmin ? 'الإدارة' : state.nick,
         type: 'text',
-        text,
+        text: text,
         ts: Date.now()
       });
     }
-    $('sendBtn').addEventListener('click', sendTextMessage);
-    $('msgInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendTextMessage(); });
 
-    // 4. تسجيل رسالة صوتية (بحد أقصى 30 ثانية)
-    $('recBtn').addEventListener('click', async () => {
+    function toggleVoiceRecord() {
       if (state.mediaRecorder && state.mediaRecorder.state === 'recording') {
         stopVoiceRecording();
         return;
       }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return showToast('المتصفح لا يدعم تسجيل الصوت');
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
         state.recChunks = [];
-        const mr = new MediaRecorder(stream);
+        var mr = new MediaRecorder(stream);
         state.mediaRecorder = mr;
 
-        mr.ondataavailable = (e) => { if (e.data.size > 0) state.recChunks.push(e.data); };
-        mr.onstop = async () => {
-          stream.getTracks().forEach(t => t.stop());
-          const blob = new Blob(state.recChunks, { type: 'audio/webm' });
-          const reader = new FileReader();
-          reader.onloadend = async () => {
-            await fb.push(fb.ref(db, `rooms/${state.roomCode}/messages`), {
+        mr.ondataavailable = function(e) {
+          if (e.data && e.data.size > 0) state.recChunks.push(e.data);
+        };
+
+        mr.onstop = function() {
+          stream.getTracks().forEach(function(t) { t.stop(); });
+          var blob = new Blob(state.recChunks, { type: 'audio/mp4' });
+          var reader = new FileReader();
+          reader.onloadend = function() {
+            db.ref('rooms/' + state.roomCode + '/messages').push({
               uid: state.uid,
               sender: state.isHiddenAdmin ? 'الإدارة' : state.nick,
               type: 'audio',
@@ -394,17 +424,17 @@
 
         mr.start();
         $('recBtn').classList.add('recording');
-        let sec = 30;
+        var sec = 30;
         $('recTimer').textContent = sec;
-        state.recInterval = setInterval(() => {
+        state.recInterval = setInterval(function() {
           sec--;
           $('recTimer').textContent = sec;
           if (sec <= 0) stopVoiceRecording();
         }, 1000);
-      } catch (e) {
+      }).catch(function() {
         showToast('يرجى السماح بالوصول إلى المايكروفون');
-      }
-    });
+      });
+    }
 
     function stopVoiceRecording() {
       clearInterval(state.recInterval);
@@ -414,4 +444,209 @@
       }
     }
 
-    // 5. المحادثة الصوتية المباشرة WebRTC
+    var STUN_HOST = ['stun', 'stun', 'l', 'google', 'com'].join('.');
+    var iceServers = [{ urls: ['stun', STUN_HOST, '19302'].join(':') }];
+
+    function setupWebRTCSignaling(code) {
+      var sigRef = db.ref('rooms/' + code + '/signals/' + state.uid);
+      sigRef.onDisconnect().remove();
+      sigRef.on('value', function(snap) {
+        var signals = snap.val();
+        if (!signals) return;
+        Object.keys(signals).forEach(function(key) {
+          var sig = signals[key];
+          db.ref('rooms/' + code + '/signals/' + state.uid + '/' + key).remove();
+          handleSignal(sig);
+        });
+      });
+      state.refs.push(sigRef);
+    }
+
+    function getOrCreatePeer(remoteUid) {
+      if (state.peers[remoteUid]) return state.peers[remoteUid];
+      var pc = new RTCPeerConnection({ iceServers: iceServers });
+      state.peers[remoteUid] = pc;
+
+      if (state.localStream) {
+        state.localStream.getTracks().forEach(function(track) {
+          pc.addTrack(track, state.localStream);
+        });
+      }
+
+      pc.onicecandidate = function(e) {
+        if (e.candidate) {
+          db.ref('rooms/' + state.roomCode + '/signals/' + remoteUid).push({
+            from: state.uid,
+            type: 'ice',
+            candidate: e.candidate.toJSON()
+          });
+        }
+      };
+
+      pc.ontrack = function(e) {
+        var audioEl = document.getElementById('aud_' + remoteUid);
+        if (!audioEl) {
+          audioEl = document.createElement('audio');
+          audioEl.id = 'aud_' + remoteUid;
+          audioEl.autoplay = true;
+          audioEl.playsInline = true;
+          document.body.appendChild(audioEl);
+        }
+        audioEl.srcObject = e.streams[0];
+      };
+
+      return pc;
+    }
+
+    function handleSignal(sig) {
+      var pc = getOrCreatePeer(sig.from);
+      if (sig.type === 'offer') {
+        pc.setRemoteDescription(new RTCSessionDescription(sig.sdp)).then(function() {
+          return pc.createAnswer();
+        }).then(function(answer) {
+          return pc.setLocalDescription(answer);
+        }).then(function() {
+          db.ref('rooms/' + state.roomCode + '/signals/' + sig.from).push({
+            from: state.uid,
+            type: 'answer',
+            sdp: pc.localDescription.toJSON()
+          });
+        });
+      } else if (sig.type === 'answer') {
+        pc.setRemoteDescription(new RTCSessionDescription(sig.sdp));
+      } else if (sig.type === 'ice' && sig.candidate) {
+        pc.addIceCandidate(new RTCIceCandidate(sig.candidate)).catch(function() {});
+      }
+    }
+
+    function toggleLiveMic() {
+      if (!state.micLive) {
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
+          state.localStream = stream;
+          state.micLive = true;
+          $('liveMicBtn').classList.add('active');
+          if (!state.isHiddenAdmin) {
+            db.ref('rooms/' + state.roomCode + '/members/' + state.uid).update({ speaking: true });
+          }
+
+          db.ref('rooms/' + state.roomCode + '/members').once('value').then(function(snap) {
+            var members = snap.val() || {};
+            Object.keys(members).forEach(function(remoteUid) {
+              if (remoteUid === state.uid) return;
+              var pc = getOrCreatePeer(remoteUid);
+              pc.createOffer().then(function(offer) {
+                return pc.setLocalDescription(offer);
+              }).then(function() {
+                db.ref('rooms/' + state.roomCode + '/signals/' + remoteUid).push({
+                  from: state.uid,
+                  type: 'offer',
+                  sdp: pc.localDescription.toJSON()
+                });
+              });
+            });
+          });
+          showToast('المايك المباشر مفتوح الآن ويسمعك الجميع');
+        }).catch(function() {
+          showToast('تعذر فتح المايك المباشر');
+        });
+      } else {
+        stopLiveMic();
+      }
+    }
+
+    function stopLiveMic() {
+      state.micLive = false;
+      $('liveMicBtn').classList.remove('active');
+      if (state.localStream) {
+        state.localStream.getTracks().forEach(function(t) { t.stop(); });
+        state.localStream = null;
+      }
+      Object.keys(state.peers).forEach(function(k) { state.peers[k].close(); });
+      state.peers = {};
+      if (!state.isHiddenAdmin && state.roomCode && db) {
+        db.ref('rooms/' + state.roomCode + '/members/' + state.uid).update({ speaking: false });
+      }
+    }
+
+    function handleLeaveRoom() {
+      stopLiveMic();
+      stopVoiceRecording();
+      state.refs.forEach(function(r) { r.off(); });
+      state.refs = [];
+      if (!state.isHiddenAdmin && state.roomCode && db) {
+        db.ref('rooms/' + state.roomCode + '/members/' + state.uid).remove();
+      }
+      if (state.roomCode && db) {
+        db.ref('rooms/' + state.roomCode + '/signals/' + state.uid).remove();
+      }
+      state.roomCode = '';
+      state.isHiddenAdmin = false;
+      switchScreen('loginScreen');
+    }
+
+    function verifyAdminPin() {
+      if (normalizeCode($('adminPinInput').value) !== '0503') {
+        return showToast('الرمز السري غير صحيح');
+      }
+      if (!db) return showToast('جاري الاتصال بقاعدة البيانات، حاول بعد لحظة...');
+      $('adminPinView').style.display = 'none';
+      $('adminPanelView').style.display = 'flex';
+      loadAdminRooms();
+    }
+
+    function loadAdminRooms() {
+      db.ref('rooms').on('value', function(snap) {
+        var container = $('adminRoomsList');
+        container.innerHTML = '';
+        var rooms = snap.val();
+        if (!rooms) {
+          container.innerHTML = '<div style="color:var(--muted); font-size:13px;">لا توجد غرف مفتوحة حالياً.</div>';
+          return;
+        }
+
+        Object.keys(rooms).forEach(function(code) {
+          var roomData = rooms[code];
+          var rName = (roomData.meta && roomData.meta.name) ? roomData.meta.name : code;
+          var mCount = roomData.members ? Object.keys(roomData.members).length : 0;
+
+          var card = document.createElement('div');
+          card.className = 'room-item';
+
+          var info = document.createElement('div');
+          info.style.display = 'flex';
+          info.style.justifyContent = 'space-between';
+          info.style.alignItems = 'center';
+          info.innerHTML = '<strong>' + rName + '</strong><span style="font-size:12px; color:var(--muted);">الرمز: ' + code + ' | المتواجدون: ' + mCount + '</span>';
+          card.appendChild(info);
+
+          var actions = document.createElement('div');
+          actions.className = 'room-actions';
+
+          var spyBtn = document.createElement('button');
+          spyBtn.className = 'btn-sm';
+          spyBtn.style.flex = '1';
+          spyBtn.textContent = '👁️ دخول كمشرف مخفي';
+          spyBtn.onclick = function() {
+            closeAdminModal();
+            enterRoom(code, rName, 'مشرف', true);
+          };
+
+          var delRoomBtn = document.createElement('button');
+          delRoomBtn.className = 'btn-sm btn-danger';
+          delRoomBtn.textContent = '🗑️ حذف الغرفة';
+          delRoomBtn.onclick = function() {
+            db.ref('rooms/' + code).remove().then(function() {
+              showToast('تم حذف غرفة "' + rName + '" بالكامل');
+            });
+          };
+
+          actions.appendChild(spyBtn);
+          actions.appendChild(delRoomBtn);
+          card.appendChild(actions);
+          container.appendChild(card);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
