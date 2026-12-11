@@ -2,675 +2,417 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#0d1117" />
-  <title>دردشتي الخاصة</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أرخص الفنادق في العالم</title>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
-      --bg: #0d1117;
-      --card: #161b22;
-      --card-2: #1f2630;
-      --border: #30363d;
-      --text: #f0f6fc;
-      --muted: #8b949e;
-      --primary: #2ea043;
-      --accent: #3b82f6;
-      --danger: #da3633;
-      --warn: #d29922;
+      --primary: #143854;
+      --gold: #d6a74f;
+      --gold-hover: #c2933d;
+      --bg: #f6f8fa;
+      --text: #1e293b;
+      --muted: #64748b;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
-    .screen { display: none; flex-direction: column; width: 100%; height: 100dvh; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
-    .screen.active { display: flex; }
 
-    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border); gap: 8px; flex-shrink: 0; }
-    .topbar-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .dot-live { width: 9px; height: 9px; border-radius: 50%; background: var(--primary); display: inline-block; flex-shrink: 0; }
-    .btn-sm { background: var(--card-2); color: var(--text); border: 1px solid var(--border); padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; touch-action: manipulation; }
-    .btn-danger { background: rgba(218,54,51,0.18); color: #ff7b72; border-color: rgba(218,54,51,0.4); }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
 
-    .login-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 20px; max-width: 440px; width: 100%; margin: 0 auto; }
-    .login-box { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 15px; box-shadow: 0 12px 30px rgba(0,0,0,0.4); }
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    .field label { font-size: 13px; color: var(--muted); font-weight: 600; }
-    .field input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; outline: none; }
-    .field input:focus { border-color: var(--accent); }
-    .btn-main { width: 100%; padding: 14px; border: none; border-radius: 12px; background: linear-gradient(135deg, #2ea043, #238636); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 4px; touch-action: manipulation; }
-    .btn-main:active { transform: scale(0.98); }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+    }
 
-    .members-bar { background: var(--card-2); border-bottom: 1px solid var(--border); padding: 8px 12px; display: flex; align-items: center; gap: 8px; overflow-x: auto; flex-shrink: 0; scrollbar-width: none; }
-    .members-bar::-webkit-scrollbar { display: none; }
-    .members-label { font-size: 12px; color: var(--muted); white-space: nowrap; font-weight: 600; }
-    .member-chip { background: var(--card); border: 1px solid var(--border); padding: 4px 10px; border-radius: 20px; font-size: 12px; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
-    .member-chip.speaking { border-color: var(--primary); background: rgba(46,160,67,0.18); color: #7ee787; }
+    /* الشريط العلوي */
+    header {
+      background: #fff;
+      padding: 15px 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      flex-wrap: wrap;
+      gap: 15px;
+    }
 
-    .chat-area { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
-    .msg { max-width: 82%; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; align-self: flex-start; position: relative; word-wrap: break-word; }
-    .msg.mine { align-self: flex-end; background: #162b44; border-color: #264c78; }
-    .msg-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; font-size: 12px; color: #79c0ff; font-weight: 700; }
-    .msg-body { font-size: 15px; line-height: 1.45; }
-    .msg-time { font-size: 10px; color: var(--muted); text-align: left; margin-top: 4px; }
-    .del-msg-btn { background: var(--danger); color: #fff; border: none; border-radius: 6px; padding: 2px 7px; font-size: 11px; cursor: pointer; }
-    audio { width: 210px; height: 34px; margin-top: 4px; border-radius: 8px; }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-    .live-banner { background: rgba(46,160,67,0.15); border-top: 1px solid rgba(46,160,67,0.35); padding: 6px 14px; font-size: 12px; color: #7ee787; text-align: center; display: none; flex-shrink: 0; }
-    .live-banner.show { display: block; }
+    .logo h1 {
+      font-size: 1.2rem;
+      color: var(--primary);
+      font-weight: 800;
+    }
 
-    .bottom-bar { background: var(--card); border-top: 1px solid var(--border); padding: 10px 10px; display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
-    .icon-btn { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; position: relative; touch-action: manipulation; }
-    .btn-send { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .btn-mic-live.active { background: var(--danger); border-color: var(--danger); color: #fff; animation: pulse 1.2s infinite; }
-    .btn-rec.recording { background: var(--warn); border-color: var(--warn); color: #000; }
-    .rec-timer { position: absolute; top: -18px; font-size: 11px; background: var(--warn); color: #000; padding: 1px 5px; border-radius: 6px; font-weight: 700; display: none; }
-    .btn-rec.recording .rec-timer { display: block; }
-    .msg-input { flex: 1; min-width: 0; height: 42px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 0 12px; font-size: 15px; outline: none; }
-    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(218,54,51,0.6); } 70% { box-shadow: 0 0 0 10px rgba(218,54,51,0); } 100% { box-shadow: 0 0 0 0 rgba(218,54,51,0); } }
+    .logo span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 999; }
-    .modal-backdrop.open { display: flex; }
-    .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 420px; max-height: 82dvh; display: flex; flex-direction: column; overflow: hidden; }
-    .modal-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
-    .modal-body { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
-    .room-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-    .room-actions { display: flex; gap: 8px; }
-    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: #21262d; border: 1px solid var(--border); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 13px; z-index: 1000; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.5); text-align: center; max-width: 90%; }
+    nav {
+      display: flex;
+      gap: 25px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    nav a:hover {
+      color: var(--gold);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lang-badge {
+      border: 1px solid #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .btn-login {
+      background: var(--gold);
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* القسم الرئيسي والبحث */
+    .hero {
+      background: linear-gradient(rgba(235, 243, 250, 0.88), rgba(246, 248, 250, 0.96)),
+                  url('https://unsplash.com') center/cover;
+      text-align: center;
+      padding: 60px 6% 80px;
+    }
+
+    .hero h2 {
+      font-size: 2.2rem;
+      color: var(--primary);
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      color: #475569;
+      font-size: 1.05rem;
+      margin-bottom: 35px;
+    }
+
+    .search-box {
+      background: #fff;
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 20px;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(20, 56, 84, 0.1);
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1.2fr auto;
+      gap: 15px;
+      align-items: end;
+      text-align: right;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .field select, .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+      background: #fff;
+    }
+
+    .price-limit {
+      border: 2px solid var(--gold) !important;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .btn-search {
+      background: var(--gold);
+      color: #fff;
+      border: none;
+      padding: 11px 28px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-search:hover {
+      background: var(--gold-hover);
+    }
+
+    /* قسم النتائج */
+    .results-section {
+      max-width: 1150px;
+      margin: 40px auto;
+      padding: 0 20px;
+      text-align: center;
+    }
+
+    .results-section h3 {
+      font-size: 1.5rem;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .results-section .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    .city-filters {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .city-btn {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      padding: 6px 18px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .city-btn.active, .city-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .hotels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      text-align: right;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card img {
+      width: 100%;
+      height: 175px;
+      object-fit: cover;
+    }
+
+    .card-body {
+      padding: 15px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card h4 {
+      font-size: 1rem;
+      color: var(--primary);
+      margin-bottom: 5px;
+    }
+
+    .rating {
+      color: #f59e0b;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+
+    .rating span {
+      color: var(--muted);
+    }
+
+    .features {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 15px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 12px;
+    }
+
+    .price {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .price small {
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .btn-book {
+      background: var(--gold);
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 850px) {
+      .search-box {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast"></div>
 
-  <!-- 1. شاشة الدخول -->
-  <section id="loginScreen" class="screen active">
-    <header class="topbar">
-      <div class="topbar-title"><span class="dot-live"></span> دردشتي الخاصة</div>
-      <button type="button" id="openAdminBtn" class="btn-sm" onclick="openAdminModal()">⚙️ الإعدادات</button>
-    </header>
-
-    <div class="login-wrap">
-      <div class="login-box">
-        <div class="field">
-          <label for="nickInput">الاسم المستعار</label>
-          <input id="nickInput" type="text" placeholder="أدخل اسمك المستعار..." autocomplete="off" />
-        </div>
-        <div class="field">
-          <label for="codeInput">رقم الدخول (مفتوح الأرقام والحروف)</label>
-          <input id="codeInput" type="text" placeholder="أدخل رمز الغرفة..." autocomplete="off" />
-        </div>
-        <div class="field">
-          <label for="roomNameInput">اسم الغرفة</label>
-          <input id="roomNameInput" type="text" placeholder="اسم الغرفة (يُثبّت لأول منشئ)..." autocomplete="off" />
-        </div>
-        <button type="button" id="joinBtn" class="btn-main" onclick="handleJoinRoom()">دخول الغرفة</button>
+  <header>
+    <div class="logo">
+      <div>
+        <h1>أرخص الفنادق في العالم</h1>
+        <span>بوابتك لأرخص الإقامات عالمياً</span>
       </div>
+    </div>
+    <nav>
+      <a href="#">الرئيسية</a>
+      <a href="#">أفضل العروض</a>
+      <a href="#">الوجهات</a>
+      <a href="#">حجوزاتي</a>
+      <a href="#">الدعم</a>
+    </nav>
+    <div class="header-actions">
+      <div class="lang-badge">🇸🇦 العربية - SAR</div>
+      <button class="btn-login">تسجيل الدخول / حساب جديد</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h2>سافر بذكاء، احجز بأقل الأسعار عالمياً</h2>
+    <p>اكتشف آلاف الفنادق الاقتصادية والتقييمات الحقيقية في أكثر من 120 دولة</p>
+
+    <div class="search-box">
+      <div class="field">
+        <label>اختر الدولة</label>
+        <select id="countrySelect">
+          <option value="all">جميع دول العالم (إندونيسيا، مصر، تركيا...)</option>
+          <option value="الإمارات">الإمارات العربية المتحدة</option>
+          <option value="ماليزيا">ماليزيا</option>
+          <option value="مصر">مصر</option>
+          <option value="تركيا">تركيا</option>
+          <option value="إندونيسيا">إندونيسيا</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>تاريخ الوصول</label>
+        <input type="date" id="checkIn" value="2026-12-15">
+      </div>
+
+      <div class="field">
+        <label>تاريخ المغادرة</label>
+        <input type="date" id="checkOut" value="2026-12-22">
+      </div>
+
+      <div class="field">
+        <label>الحد الأقصى للسعر</label>
+        <select id="maxPrice" class="price-limit">
+          <option value="200">السعر لا يتجاوز 200 ريال</option>
+          <option value="150">السعر لا يتجاوز 150 ريال</option>
+          <option value="100">السعر لا يتجاوز 100 ريال</option>
+        </select>
+      </div>
+
+      <button class="btn-search" onclick="filterHotels()">🔍 بحث</button>
     </div>
   </section>
 
-  <!-- 2. شاشة الغرفة الداخلية -->
-  <section id="roomScreen" class="screen">
-    <header class="topbar">
-      <div class="topbar-title">
-        <span class="dot-live"></span>
-        <span id="activeRoomTitle">الغرفة</span>
-      </div>
-      <button type="button" id="leaveBtn" class="btn-sm btn-danger" onclick="handleLeaveRoom()">خروج</button>
-    </header>
+  <section class="results-section">
+    <h3>فنادق مميزة بأسعار اقتصادية (أقل من 200 ريال)</h3>
+    <p class="subtitle">عروض مختارة في أشهر الوجهات العالمية</p>
 
-    <div class="members-bar">
-      <span class="members-label" id="membersCount">المتواجدون (0):</span>
-      <div id="membersList" style="display:flex; gap:6px; align-items:center;"></div>
+    <div class="city-filters">
+      <button class="city-btn active" onclick="filterByCity('all', this)">الكل</button>
+      <button class="city-btn" onclick="filterByCity('إسطنبول', this)">إسطنبول</button>
+      <button class="city-btn" onclick="filterByCity('القاهرة', this)">القاهرة</button>
+      <button class="city-btn" onclick="filterByCity('كوالالمبور', this)">كوالالمبور</button>
+      <button class="city-btn" onclick="filterByCity('دبي', this)">دبي</button>
+      <button class="city-btn" onclick="filterByCity('بالي', this)">بالي</button>
     </div>
 
-    <main id="chatArea" class="chat-area"></main>
-
-    <div id="liveBanner" class="live-banner"></div>
-
-    <footer class="bottom-bar">
-      <button type="button" id="sendBtn" class="icon-btn btn-send" title="إرسال" onclick="sendTextMessage()">➤</button>
-      <input id="msgInput" class="msg-input" type="text" placeholder="اكتب رسالة..." autocomplete="off" onkeydown="if(event.key==='Enter') sendTextMessage()" />
-      <button type="button" id="recBtn" class="icon-btn btn-rec" title="رسالة صوتية (30 ثانية)" onclick="toggleVoiceRecording()">
-        <span id="recTimer" class="rec-timer">30</span>
-        🎙️
-      </button>
-      <button type="button" id="liveMicBtn" class="icon-btn btn-mic-live" title="تحدث مباشر بالمايك" onclick="toggleLiveMic()">🎤</button>
-    </footer>
+    <div class="hotels-grid" id="hotelsGrid"></div>
   </section>
-
-  <!-- نافذة الإعدادات المدمجة (رمز 0503) -->
-  <div id="adminModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-head">
-        <span>⚙️ الإعدادات وإدارة الغرف</span>
-        <button type="button" id="closeAdminBtn" class="btn-sm" onclick="closeAdminModal()">إغلاق</button>
-      </div>
-
-      <div id="adminPinView" class="modal-body">
-        <div class="field">
-          <label for="adminPinInput">أدخل الرمز السري للمشرف</label>
-          <input id="adminPinInput" type="password" inputmode="numeric" placeholder="••••" />
-        </div>
-        <button type="button" id="verifyPinBtn" class="btn-main" onclick="verifyAdminPin()">دخول لوحة الإعدادات</button>
-      </div>
-
-      <div id="adminPanelView" class="modal-body" style="display:none;">
-        <div style="font-size:13px; color:var(--muted);">الغرف المفتوحة حالياً في قاعدة البيانات:</div>
-        <div id="adminRoomsList" style="display:flex; flex-direction:column; gap:10px;"></div>
-      </div>
-    </div>
-  </div>
 
   <script>
-    var P = 'https:';
-    var H1 = ['www', 'gstatic', 'com'].join('.');
-    var H2 = ['my-chat-3d9fe', 'firebaseapp', 'com'].join('.');
-    var H3 = ['my-chat-3d9fe-default-rtdb', 'firebaseio', 'com'].join('.');
-    var H4 = ['my-chat-3d9fe', 'firebasestorage', 'app'].join('.');
-    var SDK_BASE = P + '//' + H1 + '/firebasejs/10.12.2/';
-
-    function $(id) { return document.getElementById(id); }
-
-    function showToast(txt) {
-      var t = $('toast');
-      if (!t) return;
-      t.textContent = txt;
-      t.style.display = 'block';
-      clearTimeout(t._timer);
-      t._timer = setTimeout(function() { t.style.display = 'none'; }, 4000);
-    }
-
-    function normalizeCode(str) {
-      var ar = '٠١٢٣٤٥٦٧٨٩';
-      return String(str || '').trim().replace(/[٠-٩]/g, function(d) { return ar.indexOf(d); }).toLowerCase();
-    }
-
-    function switchScreen(id) {
-      var screens = document.querySelectorAll('.screen');
-      for (var i = 0; i < screens.length; i++) {
-        screens[i].classList.remove('active');
-      }
-      $(id).classList.add('active');
-    }
-
-    var db = null;
-    var fbReady = false;
-
-    function loadScript(src, onload) {
-      var s = document.createElement('script');
-      s.src = src;
-      s.onload = onload;
-      s.onerror = function() { showToast('تعذر تحميل مكتبة Firebase، تحقق من الاتصال بالإنترنت'); };
-      document.head.appendChild(s);
-    }
-
-    loadScript(SDK_BASE + 'firebase-app-compat.js', function() {
-      loadScript(SDK_BASE + 'firebase-database-compat.js', function() {
-        try {
-          var firebaseConfig = {
-            apiKey: "AIzaSyDJD3H3WJLE_tuVB9ufHrYfNyFPsHq-AxA",
-            authDomain: H2,
-            databaseURL: P + '//' + H3,
-            projectId: "my-chat-3d9fe",
-            storageBucket: H4,
-            messagingSenderId: "418324449408",
-            appId: "1:418324449408:web:31744ee4fa5f0342d93e65"
-          };
-          if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
-          }
-          db = firebase.database();
-          fbReady = true;
-        } catch (err) {
-          showToast('خطأ في تهيئة الاتصال: ' + err.message);
-        }
-      });
-    });
-
-    var state = {
-      uid: 'u_' + Math.random().toString(36).slice(2, 10),
-      nick: '',
-      roomCode: '',
-      roomName: '',
-      isHiddenAdmin: false,
-      refs: [],
-      localStream: null,
-      peers: {},
-      micLive: false,
-      mediaRecorder: null,
-      recChunks: [],
-      recInterval: null
-    };
-
-    function openAdminModal() {
-      $('adminPinInput').value = '';
-      $('adminPinView').style.display = 'flex';
-      $('adminPanelView').style.display = 'none';
-      $('adminModal').classList.add('open');
-    }
-
-    function closeAdminModal() {
-      $('adminModal').classList.remove('open');
-    }
-
-    function verifyAdminPin() {
-      if (normalizeCode($('adminPinInput').value) !== '0503') {
-        showToast('الرمز السري غير صحيح');
-        return;
-      }
-      if (!fbReady || !db) {
-        showToast('جاري الاتصال بقاعدة البيانات، انتظر لحظة...');
-        return;
-      }
-      $('adminPinView').style.display = 'none';
-      $('adminPanelView').style.display = 'flex';
-      loadAdminRooms();
-    }
-
-    function loadAdminRooms() {
-      var roomsRef = db.ref('rooms');
-      roomsRef.on('value', function(snap) {
-        var container = $('adminRoomsList');
-        container.innerHTML = '';
-        var rooms = snap.val();
-        if (!rooms) {
-          container.innerHTML = '<div style="color:var(--muted); font-size:13px;">لا توجد غرف مفتوحة حالياً.</div>';
-          return;
-        }
-        Object.keys(rooms).forEach(function(code) {
-          var roomData = rooms[code] || {};
-          var rName = (roomData.meta && roomData.meta.name) ? roomData.meta.name : code;
-          var mCount = roomData.members ? Object.keys(roomData.members).length : 0;
-
-          var card = document.createElement('div');
-          card.className = 'room-item';
-
-          var topInfo = document.createElement('div');
-          topInfo.style.cssText = 'display:flex; justify-content:space-between; align-items:center;';
-          topInfo.innerHTML = '<strong>' + rName + '</strong><span style="font-size:12px; color:var(--muted);">الرمز: ' + code + ' | المتواجدون: ' + mCount + '</span>';
-          card.appendChild(topInfo);
-
-          var actions = document.createElement('div');
-          actions.className = 'room-actions';
-
-          var spyBtn = document.createElement('button');
-          spyBtn.type = 'button';
-          spyBtn.className = 'btn-sm';
-          spyBtn.style.flex = '1';
-          spyBtn.textContent = '👁️ دخول كمشرف مخفي';
-          spyBtn.onclick = function() {
-            closeAdminModal();
-            enterRoom(code, rName, 'مشرف', true);
-          };
-
-          var delRoomBtn = document.createElement('button');
-          delRoomBtn.type = 'button';
-          delRoomBtn.className = 'btn-sm btn-danger';
-          delRoomBtn.textContent = '🗑️ حذف الغرفة';
-          delRoomBtn.onclick = function() {
-            db.ref('rooms/' + code).remove().then(function() {
-              showToast('تم حذف غرفة "' + rName + '" بالكامل');
-            });
-          };
-
-          actions.appendChild(spyBtn);
-          actions.appendChild(delRoomBtn);
-          card.appendChild(actions);
-          container.appendChild(card);
-        });
-      });
-    }
-
-    function handleJoinRoom() {
-      var nick = $('nickInput').value.trim();
-      var rawCode = $('codeInput').value.trim();
-      var inputRoomName = $('roomNameInput').value.trim();
-
-      if (!nick) { showToast('يرجى إدخال الاسم المستعار'); return; }
-      if (!rawCode) { showToast('يرجى إدخال رقم الدخول'); return; }
-      if (!fbReady || !db) { showToast('جاري الاتصال بالخادم، حاول بعد ثانيتين...'); return; }
-
-      var btn = $('joinBtn');
-      btn.disabled = true;
-      btn.textContent = 'جاري الدخول...';
-
-      var code = normalizeCode(rawCode);
-      var metaRef = db.ref('rooms/' + code + '/meta');
-
-      metaRef.once('value').then(function(snap) {
-        if (snap.exists() && snap.val() && snap.val().name) {
-          var existingName = snap.val().name;
-          if (inputRoomName && inputRoomName !== existingName) {
-            showToast('تم تثبيت اسم الغرفة الأصلي: ' + existingName);
-          }
-          btn.disabled = false;
-          btn.textContent = 'دخول الغرفة';
-          enterRoom(code, existingName, nick, false);
-        } else {
-          if (!inputRoomName) {
-            btn.disabled = false;
-            btn.textContent = 'دخول الغرفة';
-            showToast('أنت أول من يفتح هذا الرمز، اكتب اسم الغرفة');
-            return;
-          }
-          metaRef.set({
-            name: inputRoomName,
-            creator: nick,
-            createdAt: Date.now()
-          }).then(function() {
-            btn.disabled = false;
-            btn.textContent = 'دخول الغرفة';
-            enterRoom(code, inputRoomName, nick, false);
-          }).catch(function(err) {
-            btn.disabled = false;
-            btn.textContent = 'دخول الغرفة';
-            showToast('تعذر حفظ الغرفة: ' + err.message);
-          });
-        }
-      }).catch(function(err) {
-        btn.disabled = false;
-        btn.textContent = 'دخول الغرفة';
-        showToast('تعذر الاتصال بقاعدة البيانات: ' + err.message);
-      });
-    }
-
-    function enterRoom(code, roomName, nick, isHiddenAdmin) {
-      state.roomCode = code;
-      state.roomName = roomName;
-      state.nick = nick;
-      state.isHiddenAdmin = isHiddenAdmin;
-
-      $('activeRoomTitle').textContent = isHiddenAdmin ? (roomName + ' (مشرف مخفي)') : roomName;
-      switchScreen('roomScreen');
-
-      if (!isHiddenAdmin) {
-        var myMemberRef = db.ref('rooms/' + code + '/members/' + state.uid);
-        myMemberRef.set({ name: nick, speaking: false, joinedAt: Date.now() });
-        myMemberRef.onDisconnect().remove();
-      }
-
-      var membersRef = db.ref('rooms/' + code + '/members');
-      membersRef.on('value', function(snap) {
-        var listEl = $('membersList');
-        listEl.innerHTML = '';
-        var data = snap.val() || {};
-        var keys = Object.keys(data);
-        $('membersCount').textContent = 'المتواجدون (' + keys.length + '):';
-
-        var activeSpeakers = [];
-        keys.forEach(function(uid) {
-          var m = data[uid];
-          var chip = document.createElement('span');
-          chip.className = 'member-chip' + (m.speaking ? ' speaking' : '');
-          chip.textContent = (m.speaking ? '🔊 ' : '👤 ') + m.name;
-          listEl.appendChild(chip);
-          if (m.speaking) activeSpeakers.push(m.name);
-        });
-
-        var banner = $('liveBanner');
-        if (activeSpeakers.length > 0) {
-          banner.textContent = '🎙️ يتحدث الآن مباشرة: ' + activeSpeakers.join(' ، ');
-          banner.classList.add('show');
-        } else {
-          banner.classList.remove('show');
-        }
-      });
-      state.refs.push(membersRef);
-
-      var msgsRef = db.ref('rooms/' + code + '/messages');
-      msgsRef.on('value', function(snap) {
-        var chatEl = $('chatArea');
-        chatEl.innerHTML = '';
-        var data = snap.val() || {};
-        Object.keys(data).forEach(function(msgId) {
-          var msg = data[msgId];
-          var div = document.createElement('div');
-          var isMine = (msg.uid === state.uid && !state.isHiddenAdmin);
-          div.className = 'msg' + (isMine ? ' mine' : '');
-
-          var head = document.createElement('div');
-          head.className = 'msg-head';
-          var senderSpan = document.createElement('span');
-          senderSpan.textContent = msg.sender;
-          head.appendChild(senderSpan);
-
-          if (state.isHiddenAdmin || isMine) {
-            var delBtn = document.createElement('button');
-            delBtn.type = 'button';
-            delBtn.className = 'del-msg-btn';
-            delBtn.textContent = 'حذف';
-            delBtn.onclick = function() {
-              db.ref('rooms/' + code + '/messages/' + msgId).remove();
-            };
-            head.appendChild(delBtn);
-          }
-          div.appendChild(head);
-
-          if (msg.type === 'audio' && msg.audioData) {
-            var audio = document.createElement('audio');
-            audio.controls = true;
-            audio.src = msg.audioData;
-            div.appendChild(audio);
-          } else {
-            var body = document.createElement('div');
-            body.className = 'msg-body';
-            body.textContent = msg.text;
-            div.appendChild(body);
-          }
-
-          var time = document.createElement('div');
-          time.className = 'msg-time';
-          time.textContent = new Date(msg.ts || Date.now()).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
-          div.appendChild(time);
-
-          chatEl.appendChild(div);
-        });
-        chatEl.scrollTop = chatEl.scrollHeight;
-      });
-      state.refs.push(msgsRef);
-
-      setupWebRTCSignaling(code);
-    }
-
-    function sendTextMessage() {
-      var input = $('msgInput');
-      var text = input.value.trim();
-      if (!text || !state.roomCode) return;
-      input.value = '';
-      db.ref('rooms/' + state.roomCode + '/messages').push({
-        uid: state.uid,
-        sender: state.isHiddenAdmin ? 'الإدارة' : state.nick,
-        type: 'text',
-        text: text,
-        ts: Date.now()
-      });
-    }
-
-    function toggleVoiceRecording() {
-      if (state.mediaRecorder && state.mediaRecorder.state === 'recording') {
-        stopVoiceRecording();
-        return;
-      }
-      navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
-        state.recChunks = [];
-        var mr = new MediaRecorder(stream);
-        state.mediaRecorder = mr;
-
-        mr.ondataavailable = function(e) { if (e.data.size > 0) state.recChunks.push(e.data); };
-        mr.onstop = function() {
-          stream.getTracks().forEach(function(t) { t.stop(); });
-          var blob = new Blob(state.recChunks, { type: 'audio/webm' });
-          var reader = new FileReader();
-          reader.onloadend = function() {
-            db.ref('rooms/' + state.roomCode + '/messages').push({
-              uid: state.uid,
-              sender: state.isHiddenAdmin ? 'الإدارة' : state.nick,
-              type: 'audio',
-              audioData: reader.result,
-              ts: Date.now()
-            });
-          };
-          reader.readAsDataURL(blob);
-        };
-
-        mr.start();
-        $('recBtn').classList.add('recording');
-        var sec = 30;
-        $('recTimer').textContent = sec;
-        state.recInterval = setInterval(function() {
-          sec--;
-          $('recTimer').textContent = sec;
-          if (sec <= 0) stopVoiceRecording();
-        }, 1000);
-      }).catch(function() {
-        showToast('يرجى السماح بالوصول إلى المايكروفون');
-      });
-    }
-
-    function stopVoiceRecording() {
-      clearInterval(state.recInterval);
-      $('recBtn').classList.remove('recording');
-      if (state.mediaRecorder && state.mediaRecorder.state === 'recording') {
-        state.mediaRecorder.stop();
-      }
-    }
-
-    var STUN_HOST = ['stun', 'stun', 'l', 'google', 'com'].join('.');
-    var iceServers = [{ urls: ['stun', STUN_HOST, '19302'].join(':') }];
-
-    function setupWebRTCSignaling(code) {
-      var sigRef = db.ref('rooms/' + code + '/signals/' + state.uid);
-      sigRef.onDisconnect().remove();
-      sigRef.on('value', function(snap) {
-        var signals = snap.val();
-        if (!signals) return;
-        Object.keys(signals).forEach(function(key) {
-          var sig = signals[key];
-          db.ref('rooms/' + code + '/signals/' + state.uid + '/' + key).remove();
-          handleSignal(sig);
-        });
-      });
-      state.refs.push(sigRef);
-    }
-
-    function getOrCreatePeer(remoteUid) {
-      if (state.peers[remoteUid]) return state.peers[remoteUid];
-      var pc = new RTCPeerConnection({ iceServers: iceServers });
-      state.peers[remoteUid] = pc;
-
-      if (state.localStream) {
-        state.localStream.getTracks().forEach(function(track) { pc.addTrack(track, state.localStream); });
-      }
-
-      pc.onicecandidate = function(e) {
-        if (e.candidate) {
-          db.ref('rooms/' + state.roomCode + '/signals/' + remoteUid).push({
-            from: state.uid,
-            type: 'ice',
-            candidate: e.candidate.toJSON()
-          });
-        }
-      };
-
-      pc.ontrack = function(e) {
-        var audioEl = document.getElementById('aud_' + remoteUid);
-        if (!audioEl) {
-          audioEl = document.createElement('audio');
-          audioEl.id = 'aud_' + remoteUid;
-          audioEl.autoplay = true;
-          audioEl.playsInline = true;
-          document.body.appendChild(audioEl);
-        }
-        audioEl.srcObject = e.streams[0];
-      };
-
-      return pc;
-    }
-
-    function handleSignal(sig) {
-      var pc = getOrCreatePeer(sig.from);
-      if (sig.type === 'offer') {
-        pc.setRemoteDescription(new RTCSessionDescription(sig.sdp)).then(function() {
-          return pc.createAnswer();
-        }).then(function(answer) {
-          return pc.setLocalDescription(answer);
-        }).then(function() {
-          db.ref('rooms/' + state.roomCode + '/signals/' + sig.from).push({
-            from: state.uid,
-            type: 'answer',
-            sdp: pc.localDescription.toJSON()
-          });
-        });
-      } else if (sig.type === 'answer') {
-        pc.setRemoteDescription(new RTCSessionDescription(sig.sdp));
-      } else if (sig.type === 'ice' && sig.candidate) {
-        try { pc.addIceCandidate(new RTCIceCandidate(sig.candidate)); } catch (e) {}
-      }
-    }
-
-    function toggleLiveMic() {
-      if (!state.micLive) {
-        navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
-          state.localStream = stream;
-          state.micLive = true;
-          $('liveMicBtn').classList.add('active');
-          if (!state.isHiddenAdmin) {
-            db.ref('rooms/' + state.roomCode + '/members/' + state.uid).update({ speaking: true });
-          }
-
-          db.ref('rooms/' + state.roomCode + '/members').once('value').then(function(snap) {
-            var members = snap.val() || {};
-            Object.keys(members).forEach(function(remoteUid) {
-              if (remoteUid === state.uid) return;
-              var pc = getOrCreatePeer(remoteUid);
-              pc.createOffer().then(function(offer) {
-                return pc.setLocalDescription(offer);
-              }).then(function() {
-                db.ref('rooms/' + state.roomCode + '/signals/' + remoteUid).push({
-                  from: state.uid,
-                  type: 'offer',
-                  sdp: pc.localDescription.toJSON()
-                });
-              });
-            });
-          });
-          showToast('المايك المباشر مفتوح الآن ويسمعك الجميع');
-        }).catch(function() {
-          showToast('تعذر فتح المايك المباشر');
-        });
-      } else {
-        stopLiveMic();
-      }
-    }
-
-    function stopLiveMic() {
-      state.micLive = false;
-      $('liveMicBtn').classList.remove('active');
-      if (state.localStream) {
-        state.localStream.getTracks().forEach(function(t) { t.stop(); });
-        state.localStream = null;
-      }
-      Object.keys(state.peers).forEach(function(k) { state.peers[k].close(); });
-      state.peers = {};
-      if (!state.isHiddenAdmin && state.roomCode && db) {
-        db.ref('rooms/' + state.roomCode + '/members/' + state.uid).update({ speaking: false });
-      }
-    }
-
-    function handleLeaveRoom() {
-      stopLiveMic();
-      stopVoiceRecording();
-      state.refs.forEach(function(r) { r.off(); });
-      state.refs = [];
-      if (!state.isHiddenAdmin && state.roomCode && db) {
-        db.ref('rooms/' + state.roomCode + '/members/' + state.uid).remove();
-      }
-      if (state.roomCode && db) {
-        db.ref('rooms/' + state.roomCode + '/signals/' + state.uid).remove();
-      }
-      state.roomCode = '';
-      state.isHiddenAdmin = false;
-      switchScreen('loginScreen');
-    }
-  </script>
-</body>
-</html>
+    const hotels = [
+      {
+        name: "فندق مارينا بريز - دبي، الإمارات",
+        country: "الإمارات",
+        city: "دبي",
+        rating: "★★★★★ <span>جيد جداً (710 تقييم)</span>",
+        features: "قريب من المترو • مواقف مجانية",
+        price: 195,
+        img: "https://unsplash.com"
+      },
+      {
+        name: "فندق سيتي فيو - كوالالمبور، ماليزيا",
+        country: "ماليزيا",
+        city: "كوالالمبور",
+        rating: "★★★★★ <span>ممتاز (980 تقييم)</span>",
+        features: "مسبح • قريب من المترو • واي فاي",
+        price: 180,
+        img: "https://unsplash.com"
+      },
+      {
+        name: "فندق قصر النيل - القاهرة، مصر",
+        country: "مصر",
+        city: "القاهرة",
+        rating: "★★★★★ <span>رائع (1,240 تقييم)</span>",
+        features: "موقع مركزي • تكييف • إطلالة",
+        price: 120,
+        img: "https://unsplash.com"
+      },
+      {
+        name: "فندق تقسيم سويتس - إسطنبول، تركيا",
