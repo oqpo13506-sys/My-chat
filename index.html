@@ -879,7 +879,12 @@
       });
 
       document.getElementById("bookingCount").textContent = savedBookings.length;
-      alert(`تم تسجيل طلب الحجز بنجاح لدى عبير للسفر والسياحة!\n\nالنزيل: ${name}\nالفندق: ${activeHotel.name}\nالخيار: ${activeRoom.title}\nالإجمالي: ${total} ريال لـ ${nights} ليالٍ`);
+      alert(`تم تسجيل طلب الحجز بنجاح لدى عبير للسفر والسياحة!
+
+النزيل: ${name}
+الفندق: ${activeHotel.name}
+الخيار: ${activeRoom.title}
+الإجمالي: ${total} ريال لـ ${nights} ليالٍ`);
       closeModal();
     }
 
@@ -890,8 +895,11 @@
       }
       const summary = savedBookings.map((b, i) =>
         `${i + 1}. ${b.hotel} - ${b.room} (${b.dates}) | الإجمالي: ${b.total} ريال`
-      ).join("\n");
-      alert("حجوزاتك لدى عبير للسفر والسياحة:\n\n" + summary);
+      ).join("
+");
+      alert("حجوزاتك لدى عبير للسفر والسياحة:
+
+" + summary);
     }
 
     function closeModal() {
@@ -918,30 +926,50 @@
       });
     });
 
-    // عداد الزوار الحقيقي يبدأ من الصفر ويزيد +1 فعلياً مع دخول كل زائر
-    (function initRealVisitorCounter() {
+    // عداد الزوار الفريد حسب عنوان IP الجهاز (لا يزيد بالتحديث ولا يتصفر تلقائياً)
+    (function initUniqueIpVisitorCounter() {
       const displayEl = document.getElementById("visitorCountDisplay");
-      const storageKey = "abeer_real_visitors_v1";
+      const namespace = "abeer_travel_unique_ip_permanent_2026";
+      const counterKey = "total_unique_devices";
+      const localFlagPrefix = "abeer_counted_ip_";
+      const localLastCountKey = "abeer_last_known_count";
 
-      fetch("https://api.counterapi.dev/v1/abeer-travel-real-2026/visits/up")
-        .then(res => {
-          if (!res.ok) throw new Error("API error");
-          return res.json();
-        })
-        .then(data => {
-          if (data && typeof data.count === "number") {
-            localStorage.setItem(storageKey, data.count);
-            if (displayEl) displayEl.textContent = data.count.toLocaleString("en-US");
+      const cachedCount = localStorage.getItem(localLastCountKey);
+      if (cachedCount && displayEl) {
+        displayEl.textContent = Number(cachedCount).toLocaleString("en-US");
+      }
+
+      fetch("https://api.ipify.org?format=json")
+        .then(res => res.json())
+        .then(ipData => {
+          const userIp = ipData.ip;
+          const ipStorageKey = localFlagPrefix + userIp.replace(/[:.]/g, "_");
+          const alreadyCounted = localStorage.getItem(ipStorageKey);
+
+          if (!alreadyCounted) {
+            return fetch(`https://api.counterapi.dev/v1/${namespace}/${counterKey}/up`)
+              .then(res => res.json())
+              .then(data => {
+                if (data && typeof data.count === "number") {
+                  localStorage.setItem(ipStorageKey, "true");
+                  localStorage.setItem(localLastCountKey, data.count);
+                  if (displayEl) displayEl.textContent = data.count.toLocaleString("en-US");
+                }
+              });
+          } else {
+            return fetch(`https://api.counterapi.dev/v1/${namespace}/${counterKey}`)
+              .then(res => res.json())
+              .then(data => {
+                if (data && typeof data.count === "number") {
+                  localStorage.setItem(localLastCountKey, data.count);
+                  if (displayEl) displayEl.textContent = data.count.toLocaleString("en-US");
+                }
+              });
           }
         })
         .catch(() => {
-          let localCount = parseInt(localStorage.getItem(storageKey), 10);
-          if (isNaN(localCount)) {
-            localCount = 0;
-          }
-          localCount += 1;
-          localStorage.setItem(storageKey, localCount);
-          if (displayEl) displayEl.textContent = localCount.toLocaleString("en-US");
+          const fallback = localStorage.getItem(localLastCountKey) || "1";
+          if (displayEl) displayEl.textContent = Number(fallback).toLocaleString("en-US");
         });
     })();
 
