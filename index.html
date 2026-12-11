@@ -288,7 +288,7 @@
       text-align: center; color: var(--muted); font-weight: 700; border: 1px solid var(--border);
     }
 
-    /* خانة عداد الزوار أسفل الصفحة */
+    /* خانة عداد الزوار الحقيقي أسفل الصفحة */
     .visitor-counter-box {
       display: inline-flex;
       align-items: center;
@@ -309,6 +309,8 @@
       border-radius: 14px;
       font-weight: 800;
       font-size: 0.95rem;
+      min-width: 38px;
+      display: inline-block;
     }
 
     footer {
@@ -500,8 +502,8 @@
 
   <footer>
     <div class="visitor-counter-box">
-      <span>👁️ عدد زوار الموقع:</span>
-      <span class="count-num" id="visitorCountDisplay">1,420</span>
+      <span>👁️ عدد زوار الموقع الحقيقي:</span>
+      <span class="count-num" id="visitorCountDisplay">1</span>
     </div>
     <div>© 2026 عبير للسفر والسياحة - جميع الأسعار معروضة بالريال السعودي (SAR) ولا تتجاوز 200 ريال لليلة</div>
   </footer>
@@ -922,19 +924,31 @@
       });
     });
 
-    // تشغيل عداد الزوار أسفل الصفحة
-    (function initVisitorCounter() {
-      const storageKey = "abeer_travel_visitors_count";
-      let count = parseInt(localStorage.getItem(storageKey), 10);
-      if (isNaN(count)) {
-        count = 1420;
-      }
-      count += 1;
-      localStorage.setItem(storageKey, count);
+    // عداد الزوار الحقيقي يبدأ من الصفر ويزيد +1 فعلياً مع دخول كل زائر
+    (function initRealVisitorCounter() {
       const displayEl = document.getElementById("visitorCountDisplay");
-      if (displayEl) {
-        displayEl.textContent = count.toLocaleString("en-US");
-      }
+      const storageKey = "abeer_real_visitors_v1";
+
+      fetch("https://api.counterapi.dev/v1/abeer-travel-real-2026/visits/up")
+        .then(res => {
+          if (!res.ok) throw new Error("API error");
+          return res.json();
+        })
+        .then(data => {
+          if (data && typeof data.count === "number") {
+            localStorage.setItem(storageKey, data.count);
+            if (displayEl) displayEl.textContent = data.count.toLocaleString("en-US");
+          }
+        })
+        .catch(() => {
+          let localCount = parseInt(localStorage.getItem(storageKey), 10);
+          if (isNaN(localCount)) {
+            localCount = 0;
+          }
+          localCount += 1;
+          localStorage.setItem(storageKey, localCount);
+          if (displayEl) displayEl.textContent = localCount.toLocaleString("en-US");
+        });
     })();
 
     // تشغيل العرض الأولي
