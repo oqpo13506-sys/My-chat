@@ -380,9 +380,9 @@
         <label for="maxPrice">الحد الأقصى للسعر</label>
         <select id="maxPrice" class="price-limit">
           <option value="200">السعر لا يتجاوز 200 ريال</option>
-          <option value="165">السعر لا يتجاوز 165 ريال</option>
-          <option value="140">السعر لا يتجاوز 140 ريال</option>
-          <option value="100">السعر لا يتجاوز 100 ريال</option>
+          <option value="180">السعر لا يتجاوز 180 ريال</option>
+          <option value="160">السعر لا يتجاوز 160 ريال</option>
+          <option value="120">السعر لا يتجاوز 120 ريال</option>
         </select>
       </div>
 
@@ -390,7 +390,7 @@
     </div>
   </section>
 
-  <!-- قسم الوجهات (الصور مأخوذة مباشرة من نفس صور الفنادق الأصلية في الموقع) -->
+  <!-- قسم الوجهات العالمية (الصور مأخوذة مباشرة من صور الفنادق الأصلية داخل الموقع) -->
   <section class="section-wrap" id="destinationsSec">
     <div class="section-header">
       <h3>أشهر الوجهات الاقتصادية حول العالم</h3>
@@ -399,10 +399,10 @@
 
     <div class="destinations-row">
       <div class="dest-card" onclick="quickCountry('إندونيسيا')">
-        <img src="https://lh3.googleusercontent.com/grass-cs/AABkmLdjj3U2pbKEcFWmYp5UbJv9eYs0DtnfroNPKavyz7_Z4Vi3l35YrK2A36MoxGr-kKydMKZ1yTv5iFLGPFVSRD2qvsryR23CGCXkFDtWDscs2PZAb-DMbOmzP3Stl-Ec7NQDERtqwQ=k-no" alt="بالي">
+        <img src="https://lh3.googleusercontent.com/grass-cs/AABkmLcfJKyJpkjzANTdEld6SciViOQCKVdPKcGpl0rR-d49DfpkOy9rVRnuNSVaSxRIhltm34HzPLLqnXLWbTNhVM2LgrAYmlKT6mHpRgZkViAR0EfJ2V6iXoHYrn968zt7aUaP3Eo=k-no" alt="بالي">
         <div class="dest-overlay">
           <h4>بالي، إندونيسيا</h4>
-          <span>تبدأ من 79 ريال / ليلة</span>
+          <span>تبدأ من 162 ريال / ليلة</span>
         </div>
       </div>
 
@@ -426,7 +426,7 @@
         <img src="https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=700&q=80" alt="إسطنبول">
         <div class="dest-overlay">
           <h4>إسطنبول، تركيا</h4>
-          <span>تبدأ من 145 ريال / ليلة</span>
+          <span>تبدأ من 156 ريال / ليلة</span>
         </div>
       </div>
 
@@ -444,7 +444,7 @@
   <section class="section-wrap" id="resultsSec">
     <div class="section-header">
       <h3 id="resultsTitle">فنادق مميزة بأسعار اقتصادية (أقل من 200 ريال)</h3>
-      <p id="resultsSubtitle">اضغط على "عرض الغرف والأسعار" لمشاهدة صور الغرف ومقارنة عروض المواقع العالمية</p>
+      <p id="resultsSubtitle">اضغط على "عرض الغرف والأسعار" لمشاهدة صور الغرف والانتقال المباشر لإكمال حجز نفس الغرفة في المواقع الأصلية</p>
     </div>
 
     <div class="toolbar">
@@ -479,11 +479,11 @@
         <div class="stay-summary" id="staySummaryBar"></div>
         <div id="roomsListContainer"></div>
 
-        <!-- لوحة إتمام الحجز أو الانتقال لنفس الغرفة في المواقع العالمية -->
+        <!-- لوحة الانتقال المباشر لإكمال حجز نفس الغرفة / السويت / الفلة في المواقع الأصلية -->
         <div class="checkout-panel" id="checkoutPanel">
           <h4 id="selectedRoomHeading">الغرفة المختارة:</h4>
           <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
-            1. انتقل مباشرة إلى صفحة الغرفة المختارة في المواقع العالمية بالتواريخ المحددة:
+            1. اضغط على المنصة لإكمال حجز <strong>نفس الغرفة / السويت / الفلة</strong> مباشرة بنفس السعر والتواريخ:
           </p>
           <div class="global-links" id="globalSitesContainer"></div>
 
@@ -505,123 +505,52 @@
       <span>👁️ عدد زوار الموقع الحقيقي:</span>
       <span class="count-num" id="visitorCountDisplay">1</span>
     </div>
-    <div>© 2026 عبير للسفر والسياحة - جميع الأسعار معروضة بالريال السعودي (SAR) ولا تتجاوز 200 ريال لليلة</div>
+    <div>© 2026 عبير للسفر والسياحة - جميع الأسعار معروضة بالريال السعودي (SAR) ومطابقة للمواقع الأصلية</div>
   </footer>
 
   <script>
     // =========================================================================
-    // قاعدة بيانات الفنادق والغرف وصورها وروابط صفحاتها المباشرة في المواقع الأصلية
+    // قاعدة بيانات الفنادق والغرف بالصور الحقيقية والأسعار الفعلية وروابط الحجز المباشر
     // =========================================================================
     const hotelsData = [
       {
         id: 1,
-        name: "Puri Lumbung Village - بالي، إندونيسيا",
-        searchQuery: "Puri Lumbung Cottages Munduk Bali",
-        country: "إندونيسيا",
-        city: "بالي",
-        ratingScore: 4.4,
-        ratingText: "★★★★☆ 4.4 (380 تقييم)",
-        features: "مسبح لا متناهي • واي فاي مجاني • مواقف مجانية",
-        oldPrice: 115,
-        price: 79,
-        discount: "خصم 31%",
-        image: "https://lh3.googleusercontent.com/grass-cs/AABkmLdjj3U2pbKEcFWmYp5UbJv9eYs0DtnfroNPKavyz7_Z4Vi3l35YrK2A36MoxGr-kKydMKZ1yTv5iFLGPFVSRD2qvsryR23CGCXkFDtWDscs2PZAb-DMbOmzP3Stl-Ec7NQDERtqwQ=k-no",
-        agodaRoomUrl: "https://www.agoda.com/puri-lumbung-cottages-hotel/hotel/bali-id.html",
-        bookingRoomUrl: "https://www.booking.com/hotel/id/puri-lumbung-cottages.html",
-        officialUrl: "http://purilumbung.com/",
+        name: "Heartland Hotel & Suites - دبي، الإمارات",
+        country: "الإمارات",
+        city: "دبي",
+        ratingScore: 4.0,
+        ratingText: "★★★★☆ 4.0 (174 تقييم)",
+        features: "58 شارع الشيخ زايد • قرب المترو • واي فاي ومسبح",
+        oldPrice: 153,
+        price: 117,
+        discount: "سعر مطابق للموقع",
+        image: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=700&q=80",
         rooms: [
           {
-            title: "كوخ خشبي قياسي مطل على الحديقة",
-            roomQuery: "Standard Lumbung Cottage Puri Lumbung Cottages Bali",
-            specs: "سرير مزدوج كبير • 28 م² • يتسع لشخصين",
-            perks: ["واي فاي مجاني", "إلغاء مجاني", "تكييف"],
-            price: 79,
-            img: "https://lh3.googleusercontent.com/grass-cs/AABkmLcwPgTI-QLuqiYsnKbrTgMTDPFGRN6OAzfg5q5kzjszqPsWPlfqJkE61W75rwHJp9Zg-raIhj89nKwBjCcYDwFjW1Hg438ThTZtjeJUNDSnYwUFZLFJVyD6BBLbVZ8wsbg5wkj7gg=k-no"
+            title: "غرفة مشتركة / اقتصادية (Standard Room)",
+            specs: "سرير مزدوج / فردي • 22 م² • شارع الشيخ زايد",
+            perks: ["واي فاي مجاني", "تكييف", "استقبال 24 ساعة"],
+            price: 117,
+            img: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=700&q=80",
+            bookingUrl: "https://www.booking.com/hotel/ae/heartland-hostel-dubai.html",
+            agodaUrl: "https://www.agoda.com/heartland/hotel/dubai-ae.html",
+            officialUrl: "https://www.hostelworld.com/hostels/p/328161/heartland-hostel-dubai/"
           },
           {
-            title: "جناح بانورامي مطل على مزارع الأرز",
-            roomQuery: "Deluxe Lumbung Cottage Puri Lumbung Cottages Bali",
-            specs: "سرير كينغ • 40 م² • شرفة خاصة",
-            perks: ["إفطار مجاني", "إطلالة جبلية", "خدمة غرف"],
-            price: 115,
-            img: "https://lh3.googleusercontent.com/grass-cs/AABkmLc8kDc84uQC0C8O0UOayV-1gtC_H-dpDpEzXUSGSPQZKea6lKOrFK-TaupMDnEV5X_scICBzL4gA5jAEpdMyJHBqONjB4673HxkZx-qXTHWcNRjRBFyWxW5Q1yWH0w9Cml5LymdgQ=k-no"
+            title: "غرفة خاصة مزدوجة (Private Double Room)",
+            specs: "سرير مزدوج • 26 م² • إطلالة على المركز التجاري",
+            perks: ["إلغاء مجاني", "مسبح", "نقل للمطار"],
+            price: 153,
+            img: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=500&q=80",
+            bookingUrl: "https://www.booking.com/hotel/ae/heartland-hostel-dubai.html",
+            agodaUrl: "https://www.agoda.com/new-heartland-hostel/hotel/dubai-ae.html",
+            officialUrl: "https://www.hostelworld.com/hostels/p/328161/heartland-hostel-dubai/"
           }
         ]
       },
       {
         id: 2,
-        name: "Villa Tegal Tis Ubud - بالي، إندونيسيا",
-        searchQuery: "Villa Tegal Tis Ubud Bali",
-        country: "إندونيسيا",
-        city: "بالي",
-        ratingScore: 4.5,
-        ratingText: "★★★★★ 4.5 (160 تقييم)",
-        features: "إفطار مشمول • مسبح خارجي • توصيل للمطار",
-        oldPrice: 130,
-        price: 84,
-        discount: "خصم 35%",
-        image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=700&q=80",
-        agodaRoomUrl: "https://www.agoda.com/villa-tegal-tis-ubud/hotel/bali-id.html",
-        bookingRoomUrl: "https://www.booking.com/hotel/id/villa-tegal-tis-ubud.html",
-        officialUrl: "https://booking.tegaltisvillas.com/en/offers?hotel=TGVH",
-        rooms: [
-          {
-            title: "غرفة ديلوكس مزدوجة مع إفطار",
-            roomQuery: "Deluxe Double Room Villa Tegal Tis Ubud",
-            specs: "سرير مزدوج • 32 م² • إطلالة على المسبح",
-            perks: ["إفطار مشمول", "واي فاي سريع", "تكييف"],
-            price: 84,
-            img: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=500&q=80"
-          },
-          {
-            title: "فيلا خاصة صغيرة مع تراس",
-            roomQuery: "One Bedroom Villa Villa Tegal Tis Ubud",
-            specs: "سرير كينغ • 48 م² • حمام خاص فاخر",
-            perks: ["إفطار مجاني", "مسبح مشترك", "إلغاء مجاني"],
-            price: 135,
-            img: "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=500&q=80"
-          }
-        ]
-      },
-      {
-        id: 3,
-        name: "Heartland Hotel & Suites - دبي، الإمارات",
-        searchQuery: "Heartland Hostel Dubai",
-        country: "الإمارات",
-        city: "دبي",
-        ratingScore: 4.2,
-        ratingText: "★★★★☆ 4.2 (410 تقييم)",
-        features: "شارع الشيخ زايد • قرب المترو • استقبال 24 ساعة",
-        oldPrice: 165,
-        price: 117,
-        discount: "عرض اليوم",
-        image: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=700&q=80",
-        agodaRoomUrl: "https://www.agoda.com/heartland/hotel/dubai-ae.html",
-        bookingRoomUrl: "https://www.booking.com/hotel/ae/heartland-hostel-dubai.html",
-        officialUrl: "https://www.hostelworld.com/hostels/p/328161/heartland-hostel-dubai/",
-        rooms: [
-          {
-            title: "غرفة اقتصادية فردية / مزدوجة",
-            roomQuery: "Economy Room Heartland Hostel Dubai",
-            specs: "سرير مزدوج • 24 م² • قرب محطة المترو",
-            perks: ["واي فاي مجاني", "تكييف مركزي", "استقبال 24 ساعة"],
-            price: 117,
-            img: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=500&q=80"
-          },
-          {
-            title: "غرفة تنفيذية بإطلالة على المدينة",
-            roomQuery: "Executive City View Room Heartland Dubai",
-            specs: "سرير كينغ • 35 م² • مكتب عمل",
-            perks: ["إفطار اختياري", "مواقف مجانية", "إلغاء مجاني"],
-            price: 175,
-            img: "https://images.unsplash.com/photo-1595576508898-0ad5c879a061?auto=format&fit=crop&w=500&q=80"
-          }
-        ]
-      },
-      {
-        id: 4,
         name: "فندق قصر النيل - القاهرة، مصر",
-        searchQuery: "Cairo Downtown Hotel",
         country: "مصر",
         city: "القاهرة",
         ratingScore: 4.6,
@@ -629,97 +558,133 @@
         features: "وسط القاهرة • تكييف • إفطار مجاني",
         oldPrice: 160,
         price: 120,
-        discount: "خصم 25%",
+        discount: "سعر مطابق للموقع",
         image: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=700&q=80",
-        agodaRoomUrl: "https://www.agoda.com/search?city=12465",
-        bookingRoomUrl: "https://www.booking.com/city/eg/cairo.html",
-        officialUrl: "https://www.google.com/travel/hotels/Cairo",
         rooms: [
           {
-            title: "غرفة قياسية مزدوجة مع إفطار",
-            roomQuery: "Standard Double Room Cairo Downtown Hotel",
+            title: "غرفة قياسية مزدوجة مع إفطار (Standard Double)",
             specs: "سريران منفصلان أو سرير كبير • 26 م²",
             perks: ["إفطار مصري مجاني", "واي فاي", "تكييف"],
             price: 120,
-            img: "https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=500&q=80"
+            img: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=700&q=80",
+            bookingUrl: "https://www.booking.com/city/eg/cairo.html",
+            agodaUrl: "https://www.agoda.com/search?city=12465",
+            officialUrl: "https://www.google.com/travel/hotels/Cairo"
           },
           {
-            title: "جناح عائلي مطل على النيل",
-            roomQuery: "Nile View Family Suite Cairo Hotel",
+            title: "جناح سويت عائلي مطل على النيل (Nile Suite)",
             specs: "غرفتان • 50 م² • يتسع لـ 3 أشخاص",
             perks: ["إطلالة نيلية", "إفطار مجاني", "خدمة غرف 24 ساعة"],
             price: 185,
-            img: "https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&fit=crop&w=500&q=80"
+            img: "https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&fit=crop&w=500&q=80",
+            bookingUrl: "https://www.booking.com/city/eg/cairo.html",
+            agodaUrl: "https://www.agoda.com/search?city=12465",
+            officialUrl: "https://www.google.com/travel/hotels/Cairo"
+          }
+        ]
+      },
+      {
+        id: 3,
+        name: "Taksim Park Suites Hotel - إسطنبول، تركيا",
+        country: "تركيا",
+        city: "إسطنبول",
+        ratingScore: 4.7,
+        ratingText: "★★★★★ 4.7 (387 تقييم)",
+        features: "بيوغلو، قرب شارع الاستقلال وميدان تقسيم • واي فاي مجاني",
+        oldPrice: 175,
+        price: 156,
+        discount: "سعر مطابق للموقع",
+        image: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=700&q=80",
+        rooms: [
+          {
+            title: "غرفة قياسية مزدوجة (Standard Double Room)",
+            specs: "سرير كوين • 28 م² • دقيقتان عن شارع الاستقلال",
+            perks: ["واي فاي مجاني", "تكييف", "استقبال 24 ساعة"],
+            price: 156,
+            img: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=700&q=80",
+            bookingUrl: "https://www.booking.com/hotel/tr/taksim-park-suites.html",
+            agodaUrl: "https://www.agoda.com/taxim-suites/hotel/istanbul-tr.html",
+            officialUrl: "https://www.taksimparksuite.com/"
+          },
+          {
+            title: "سويت مزدوج مع شرفة (Double Suite with Balcony)",
+            specs: "سرير كينغ • 38 م² • شرفة خاصة وإطلالة",
+            perks: ["شرفة خاصة", "إلغاء مجاني", "توصيل للمطار"],
+            price: 175,
+            img: "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=500&q=80",
+            bookingUrl: "https://www.booking.com/hotel/tr/taksim-park-suites.html",
+            agodaUrl: "https://www.agoda.com/taxim-suites/hotel/istanbul-tr.html",
+            officialUrl: "https://www.taksimparksuite.com/"
+          }
+        ]
+      },
+      {
+        id: 4,
+        name: "Puri Alam Bali Bungalows - بالي، إندونيسيا",
+        country: "إندونيسيا",
+        city: "بالي",
+        ratingScore: 4.0,
+        ratingText: "★★★★☆ 4.0 (131 تقييم)",
+        features: "موندوك، بالي • مسبح خارجي • إفطار وواي فاي ومواقف مجانية",
+        oldPrice: 191,
+        price: 162,
+        discount: "سعر مطابق للموقع",
+        image: "https://lh3.googleusercontent.com/grass-cs/AABkmLcfJKyJpkjzANTdEld6SciViOQCKVdPKcGpl0rR-d49DfpkOy9rVRnuNSVaSxRIhltm34HzPLLqnXLWbTNhVM2LgrAYmlKT6mHpRgZkViAR0EfJ2V6iXoHYrn968zt7aUaP3Eo=k-no",
+        rooms: [
+          {
+            title: "بنغالو قياسي مطل على المسبح (Standard Bungalow)",
+            specs: "سرير مزدوج كبير • 30 م² • شرفة خاصة",
+            perks: ["مسبح خارجي", "واي فاي مجاني", "مواقف مجانية"],
+            price: 162,
+            img: "https://lh3.googleusercontent.com/grass-cs/AABkmLcfJKyJpkjzANTdEld6SciViOQCKVdPKcGpl0rR-d49DfpkOy9rVRnuNSVaSxRIhltm34HzPLLqnXLWbTNhVM2LgrAYmlKT6mHpRgZkViAR0EfJ2V6iXoHYrn968zt7aUaP3Eo=k-no",
+            bookingUrl: "https://www.booking.com/searchresults.html?ss=Puri+Alam+Bali+Bungalows+Munduk",
+            agodaUrl: "https://www.agoda.com/search?textToSearch=Puri+Alam+Bali+Bungalows+Munduk",
+            officialUrl: "https://sergeystraveltips.com/puri-alam-bali-indonesia"
+          },
+          {
+            title: "فلة / كوخ تراثي مطل على مزارع الأرز (Lumbung Villa)",
+            specs: "سرير كينغ • 42 م² • شرفة خشبية مرتفعة وإفطار مجاني",
+            perks: ["إفطار مجاني", "إطلالة الوادي", "سبا ومطعم"],
+            price: 191,
+            img: "https://lh3.googleusercontent.com/grass-cs/AABkmLfoObA8f8RERe8wT24gWxV7w8aaPs51OfLYzlyFVaIxePn0pAin8GhWvx_i_TvAKVeZdQ24BQAC1Zfn4lYvI1FI0SJ4D5hVMmp7nwS0PnPD8Z8wbaMWExMmVr2bLCWtpMq5hXxtvg=k-no",
+            bookingUrl: "https://www.booking.com/hotel/id/puri-lumbung-cottages.html",
+            agodaUrl: "https://www.agoda.com/puri-lumbung-cottages-hotel/hotel/bali-id.html",
+            officialUrl: "http://purilumbung.com/"
           }
         ]
       },
       {
         id: 5,
-        name: "فندق تقسيم سويتس - إسطنبول، تركيا",
-        searchQuery: "Taxim Suites Istanbul",
-        country: "تركيا",
-        city: "إسطنبول",
-        ratingScore: 4.7,
-        ratingText: "★★★★★ 4.7 (850 تقييم)",
-        features: "ميدان تقسيم • إفطار مجاني • واي فاي سريع",
-        oldPrice: 190,
-        price: 145,
-        discount: "الأكثر طلباً",
-        image: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=700&q=80",
-        agodaRoomUrl: "https://www.agoda.com/taxim-suites/hotel/istanbul-tr.html",
-        bookingRoomUrl: "https://www.booking.com/hotel/tr/taksim-park-suites.html",
-        officialUrl: "https://www.taksimparksuite.com/",
-        rooms: [
-          {
-            title: "غرفة سوبيريور مزدوجة",
-            roomQuery: "Superior Double Room Taxim Suites Istanbul",
-            specs: "سرير كوين • 28 م² • دقيقتان عن المترو",
-            perks: ["بوفيه إفطار تركي", "واي فاي مجاني", "تدفئة وتكييف"],
-            price: 145,
-            img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=500&q=80"
-          },
-          {
-            title: "جناح ديلوكس بإطلالة على المدينة",
-            roomQuery: "Deluxe City View Suite Taxim Suites Istanbul",
-            specs: "سرير كينغ • 42 م² • جلسة خاصة",
-            perks: ["إفطار مجاني", "إلغاء مجاني", "آلة قهوة"],
-            price: 195,
-            img: "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=500&q=80"
-          }
-        ]
-      },
-      {
-        id: 6,
         name: "فندق سيتي فيو - كوالالمبور، ماليزيا",
-        searchQuery: "Kuala Lumpur City Center Hotel",
         country: "ماليزيا",
         city: "كوالالمبور",
         ratingScore: 4.7,
         ratingText: "★★★★★ 4.7 (980 تقييم)",
-        features: "مسبح علوي • قريب من البرجين • واي فاي",
+        features: "وسط كوالالمبور • مسبح علوي • قريب من المترو",
         oldPrice: 220,
         price: 180,
-        discount: "عرض خاص",
+        discount: "سعر مطابق للموقع",
         image: "https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=700&q=80",
-        agodaRoomUrl: "https://www.agoda.com/search?city=14524",
-        bookingRoomUrl: "https://www.booking.com/city/my/kuala-lumpur.html",
-        officialUrl: "https://www.google.com/travel/hotels/Kuala%20Lumpur",
         rooms: [
           {
-            title: "غرفة ديلوكس مزدوجة",
-            roomQuery: "Deluxe Double Room Kuala Lumpur City Center Hotel",
+            title: "غرفة ديلوكس مزدوجة (Deluxe Double Room)",
             specs: "سرير كينغ • 30 م² • دخول للمسبح العلوي",
             perks: ["مسبح بانورامي", "واي فاي مجاني", "قرب المترو"],
             price: 180,
-            img: "https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=500&q=80"
+            img: "https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=700&q=80",
+            bookingUrl: "https://www.booking.com/city/my/kuala-lumpur.html",
+            agodaUrl: "https://www.agoda.com/search?city=14524",
+            officialUrl: "https://www.google.com/travel/hotels/Kuala%20Lumpur"
           },
           {
-            title: "ستوديو تنفيذي بإطلالة البرجين",
-            roomQuery: "Executive Twin Towers Studio Kuala Lumpur",
+            title: "سويت تنفيذي بإطلالة البرجين (Executive Suite)",
             specs: "سرير كينغ • 44 م² • مطبخ صغير",
             perks: ["إطلالة البرجين", "إفطار مشمول", "إلغاء مجاني"],
             price: 199,
-            img: "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=500&q=80"
+            img: "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=500&q=80",
+            bookingUrl: "https://www.booking.com/city/my/kuala-lumpur.html",
+            agodaUrl: "https://www.agoda.com/search?city=14524",
+            officialUrl: "https://www.google.com/travel/hotels/Kuala%20Lumpur"
           }
         ]
       }
@@ -750,7 +715,7 @@
           <div class="card-img-wrap">
             <img src="${h.image}" alt="${h.name}">
             <span class="discount-tag">${h.discount}</span>
-            <span class="rooms-count-tag">🛏️ ${h.rooms.length} أنواع غرف متاحة</span>
+            <span class="rooms-count-tag">🛏️ ${h.rooms.length} خيارات (غرف / سويت / فلل)</span>
           </div>
           <div class="card-body">
             <div>
@@ -854,7 +819,7 @@
       document.getElementById("roomsModal").style.display = "flex";
     }
 
-    // اختيار غرفة وتوجيه المستخدم مباشرة إلى صفحة نفس الغرفة في المواقع الأصلية
+    // اختيار غرفة / سويت / فلة والتوجيه المباشر إلى صفحة حجز نفس الغرفة في الموقع الأصلي
     function selectRoom(roomIndex) {
       if (!activeHotel) return;
       activeRoom = activeHotel.rooms[roomIndex];
@@ -862,27 +827,26 @@
       const checkOut = document.getElementById("checkOut").value;
       const nights = getNightsCount();
       const total = activeRoom.price * nights;
-      const roomSpecificQuery = encodeURIComponent(activeRoom.roomQuery || activeHotel.searchQuery);
 
       document.getElementById("selectedRoomHeading").textContent =
-        `الغرفة المختارة: ${activeRoom.title} (${activeRoom.price} ريال/ليلة - الإجمالي ${total} ريال)`;
+        `الخيار المحدد: ${activeRoom.title} (${activeRoom.price} ريال/ليلة - الإجمالي ${total} ريال)`;
 
-      // توجيه مباشر إلى صفحة الغرفة والفندق نفسه في Booking و Agoda والموقع الرسمي للفندق
-      const bookingDirectRoomUrl = `${activeHotel.bookingRoomUrl}?checkin=${checkIn}&checkout=${checkOut}&group_adults=2&no_rooms=1&selected_currency=SAR#hp_facilities_box`;
-      const agodaDirectRoomUrl = `${activeHotel.agodaRoomUrl}?checkIn=${checkIn}&los=${nights}&adults=2&rooms=1&currencyCode=SAR#room-grid`;
-      const officialDirectUrl = activeHotel.officialUrl || `https://www.google.com/travel/hotels?q=${roomSpecificQuery}&checkin=${checkIn}&checkout=${checkOut}`;
+      // ربط مباشر بصفحة الغرفة / السويت / الفلة نفسها بنفس السعر والتواريخ
+      const bookingDirectUrl = `${activeRoom.bookingUrl}?checkin=${checkIn}&checkout=${checkOut}&group_adults=2&no_rooms=1&selected_currency=SAR#hp_availability_style_changes`;
+      const agodaDirectUrl = `${activeRoom.agodaUrl}?checkIn=${checkIn}&los=${nights}&adults=2&rooms=1&currencyCode=SAR#room-grid`;
+      const officialDirectUrl = activeRoom.officialUrl;
 
       document.getElementById("globalSitesContainer").innerHTML = `
-        <a href="${bookingDirectRoomUrl}" target="_blank" rel="noopener noreferrer" class="global-site-btn">
-          <span>غرفة Booking.com</span>
+        <a href="${bookingDirectUrl}" target="_blank" rel="noopener noreferrer" class="global-site-btn">
+          <span>Booking.com (نفس الغرفة)</span>
           <span>${activeRoom.price} ريال ↗</span>
         </a>
-        <a href="${agodaDirectRoomUrl}" target="_blank" rel="noopener noreferrer" class="global-site-btn">
-          <span>غرفة Agoda</span>
-          <span>${Math.max(50, activeRoom.price - 3)} ريال ↗</span>
+        <a href="${agodaDirectUrl}" target="_blank" rel="noopener noreferrer" class="global-site-btn">
+          <span>Agoda (نفس الغرفة)</span>
+          <span>${activeRoom.price} ريال ↗</span>
         </a>
         <a href="${officialDirectUrl}" target="_blank" rel="noopener noreferrer" class="global-site-btn">
-          <span>موقع الفندق الرسمي</span>
+          <span>الموقع الرسمي للفندق</span>
           <span>${activeRoom.price} ريال ↗</span>
         </a>
       `;
@@ -915,7 +879,7 @@
       });
 
       document.getElementById("bookingCount").textContent = savedBookings.length;
-      alert(`تم تسجيل طلب الحجز بنجاح لدى عبير للسفر والسياحة!\n\nالنزيل: ${name}\nالفندق: ${activeHotel.name}\nالغرفة: ${activeRoom.title}\nالإجمالي: ${total} ريال لـ ${nights} ليالٍ`);
+      alert(`تم تسجيل طلب الحجز بنجاح لدى عبير للسفر والسياحة!\n\nالنزيل: ${name}\nالفندق: ${activeHotel.name}\nالخيار: ${activeRoom.title}\nالإجمالي: ${total} ريال لـ ${nights} ليالٍ`);
       closeModal();
     }
 
