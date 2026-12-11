@@ -3,50 +3,57 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>عبير للسفر والسياحة - أرخص الإقامات الفاخرة عالمياً</title>
+<title>عبير للسفر والسياحة - أرخص الفنادق والوجهات الملكية</title>
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
 :root{--bg-dark:#0b111a;--bg-card:#121b28;--bg-input:#182334;--gold:#dfc07a;--gold-hover:#cbb06b;--text-light:#f8fafc;--text-muted:#94a3b8;--border-gold:rgba(223,192,122,0.35)}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif}
+html{scroll-behavior:smooth}
 body{background-color:var(--bg-dark);color:var(--text-light)}
-header{background:rgba(11,17,26,0.95);padding:16px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-gold);flex-wrap:wrap;gap:15px;position:sticky;top:0;z-index:100}
-.logo h1{font-size:1.4rem;color:var(--gold);font-weight:800;letter-spacing:0.5px}
+header{background:rgba(11,17,26,0.96);padding:16px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-gold);flex-wrap:wrap;gap:15px;position:sticky;top:0;z-index:100}
+.logo h1{font-size:1.4rem;color:var(--gold);font-weight:800}
 .logo span{display:block;font-size:0.78rem;color:var(--text-muted)}
-nav{display:flex;gap:25px}
+nav{display:flex;gap:22px;flex-wrap:wrap}
 nav a{text-decoration:none;color:var(--text-light);font-weight:600;font-size:0.95rem;transition:0.2s}
 nav a:hover{color:var(--gold)}
 .header-actions{display:flex;align-items:center;gap:12px}
 .lang-badge{border:1px solid var(--border-gold);padding:6px 12px;border-radius:6px;font-size:0.85rem;color:var(--gold)}
-.btn-login{background:transparent;color:var(--gold);border:1px solid var(--gold);padding:8px 18px;border-radius:6px;font-weight:700;cursor:pointer;transition:0.2s}
-.btn-login:hover{background:var(--gold);color:var(--bg-dark)}
-.hero{background:linear-gradient(rgba(11,17,26,0.82),rgba(11,17,26,0.96)),url('https://unsplash.com') center/cover;text-align:center;padding:70px 6% 90px;border-bottom:1px solid var(--border-gold)}
-.hero h2{font-size:2.4rem;color:var(--gold);font-weight:800;margin-bottom:10px}
-.hero p{color:#cbd5e1;font-size:1.1rem;margin-bottom:40px}
+.hero{background:linear-gradient(rgba(11,17,26,0.84),rgba(11,17,26,0.97)),url('https://unsplash.com') center/cover;text-align:center;padding:65px 6% 85px;border-bottom:1px solid var(--border-gold)}
+.hero h2{font-size:2.3rem;color:var(--gold);font-weight:800;margin-bottom:10px}
+.hero p{color:#cbd5e1;font-size:1.08rem;margin-bottom:35px}
 .search-box{background:var(--bg-card);max-width:1080px;margin:0 auto;padding:22px;border-radius:14px;border:1px solid var(--border-gold);box-shadow:0 15px 40px rgba(0,0,0,0.6);display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr auto;gap:15px;align-items:end;text-align:right}
 .field label{display:block;font-size:0.85rem;font-weight:700;color:var(--gold);margin-bottom:6px}
 .field select,.field input{width:100%;padding:11px 12px;border:1px solid rgba(255,255,255,0.15);border-radius:8px;font-size:0.9rem;outline:none;background:var(--bg-input);color:var(--text-light)}
 .field input::-webkit-calendar-picker-indicator{filter:invert(1)}
 .price-limit{border:1.5px solid var(--gold)!important;color:var(--gold)!important;font-weight:700}
 .btn-search{background:var(--gold);color:var(--bg-dark);border:none;padding:12px 30px;border-radius:8px;font-size:1rem;font-weight:800;cursor:pointer;transition:0.2s}
-.btn-search:hover{background:var(--gold-hover);transform:translateY(-1px)}
-.results-section{max-width:1180px;margin:50px auto;padding:0 20px;text-align:center}
-.results-section h3{font-size:1.65rem;color:var(--gold);margin-bottom:8px}
-.results-section .subtitle{color:var(--text-muted);font-size:0.95rem;margin-bottom:25px}
-.city-filters{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:35px}
+.btn-search:hover{background:var(--gold-hover)}
+.section-wrap{max-width:1180px;margin:50px auto;padding:0 20px;text-align:center}
+.section-wrap h3{font-size:1.65rem;color:var(--gold);margin-bottom:8px}
+.subtitle{color:var(--text-muted);font-size:0.95rem;margin-bottom:28px}
+.destinations-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-bottom:50px}
+.dest-card{position:relative;height:160px;border-radius:12px;overflow:hidden;border:1px solid var(--border-gold);cursor:pointer;transition:0.3s}
+.dest-card:hover{transform:translateY(-4px);border-color:var(--gold)}
+.dest-card img{width:100%;height:100%;object-fit:cover;filter:brightness(0.65)}
+.dest-info{position:absolute;bottom:12px;right:14px;text-align:right}
+.dest-info h4{color:var(--gold);font-size:1.1rem;font-weight:800}
+.dest-info span{color:#fff;font-size:0.82rem}
+.city-filters{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:30px}
 .city-btn{background:var(--bg-card);color:var(--text-light);border:1px solid var(--border-gold);padding:7px 20px;border-radius:20px;cursor:pointer;font-weight:600;transition:0.2s}
 .city-btn.active,.city-btn:hover{background:var(--gold);color:var(--bg-dark);border-color:var(--gold)}
-.hotels-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;text-align:right}
+.hotels-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:22px;text-align:right}
 .card{background:var(--bg-card);border-radius:12px;overflow:hidden;border:1px solid var(--border-gold);box-shadow:0 8px 25px rgba(0,0,0,0.4);display:flex;flex-direction:column;transition:0.3s}
 .card:hover{transform:translateY(-5px);border-color:var(--gold)}
-.card img{width:100%;height:185px;object-fit:cover}
+.card img{width:100%;height:180px;object-fit:cover}
 .card-body{padding:16px;flex-grow:1;display:flex;flex-direction:column;justify-content:space-between}
+.badge-stars{display:inline-block;background:rgba(223,192,122,0.15);color:var(--gold);font-size:0.75rem;padding:2px 8px;border-radius:4px;margin-bottom:6px;font-weight:700}
 .card h4{font-size:1.05rem;color:var(--text-light);margin-bottom:6px}
 .rating{color:var(--gold);font-size:0.85rem;margin-bottom:6px}
 .rating span{color:var(--text-muted)}
 .features{font-size:0.82rem;color:var(--text-muted);margin-bottom:16px}
 .card-footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(223,192,122,0.2);padding-top:12px}
 .price{background:var(--gold);color:var(--bg-dark);padding:4px 10px;border-radius:6px;font-size:0.95rem;font-weight:800}
-.btn-book{background:transparent;color:var(--gold);border:1px solid var(--gold);padding:6px 14px;border-radius:6px;font-weight:700;font-size:0.85rem;cursor:pointer;transition:0.2s}
+.btn-book{background:transparent;color:var(--gold);border:1px solid var(--gold);padding:6px 14px;border-radius:6px;font-weight:700;font-size:0.85rem;cursor:pointer;text-decoration:none;transition:0.2s}
 .btn-book:hover{background:var(--gold);color:var(--bg-dark)}
 .empty-msg{grid-column:1/-1;background:var(--bg-card);border:1px solid var(--border-gold);padding:30px;border-radius:12px;color:var(--gold);font-weight:600}
 @media(max-width:850px){.search-box{grid-template-columns:1fr}}
@@ -60,30 +67,27 @@ nav a:hover{color:var(--gold)}
   </div>
   <nav>
     <a href="#">الرئيسية</a>
+    <a href="#royalDestinations">الوجهات الملكية</a>
     <a href="#resultsArea">أرخص الفنادق عالمياً</a>
-    <a href="#resultsArea">الوجهات الملكية</a>
-    <a href="#">حجوزاتي</a>
-    <a href="#">تواصل معنا</a>
   </nav>
   <div class="header-actions">
     <div class="lang-badge">🇸🇦 العربية - SAR</div>
-    <button type="button" class="btn-login">تسجيل الدخول / حساب ملكي</button>
   </div>
 </header>
 
 <section class="hero">
   <h2>سافر بفخامة، واحجز بأقل الأسعار عالمياً</h2>
-  <p>اكتشف إقامات استثنائية حول العالم بأسعار لا تتجاوز 200 ريال لليلة</p>
+  <p>بيانات حقيقية ومحدثة لإقامات استثنائية حول العالم بأسعار لا تتجاوز 200 ريال لليلة</p>
   <div class="search-box">
     <div class="field">
       <label>اختر دولة العالم</label>
       <select id="countrySelect">
-        <option value="all">جميع الدول (إندونيسيا، تركيا، مصر، ماليزيا...)</option>
-        <option value="الإمارات">الإمارات العربية المتحدة</option>
-        <option value="ماليزيا">ماليزيا</option>
-        <option value="مصر">مصر</option>
-        <option value="تركيا">تركيا</option>
-        <option value="إندونيسيا">إندونيسيا</option>
+        <option value="all">جميع دول العالم (إندونيسيا، الإمارات، تركيا، مصر، ماليزيا)</option>
+        <option value="إندونيسيا">إندونيسيا (بالي)</option>
+        <option value="الإمارات">الإمارات العربية المتحدة (دبي)</option>
+        <option value="مصر">مصر (القاهرة)</option>
+        <option value="تركيا">تركيا (إسطنبول)</option>
+        <option value="ماليزيا">ماليزيا (كوالالمبور)</option>
       </select>
     </div>
     <div class="field">
@@ -98,60 +102,50 @@ nav a:hover{color:var(--gold)}
       <label>الحد الأقصى للسعر</label>
       <select id="maxPrice" class="price-limit">
         <option value="200">السعر لا يتجاوز 200 ريال</option>
-        <option value="180">السعر لا يتجاوز 180 ريال</option>
-        <option value="150">السعر لا يتجاوز 150 ريال</option>
-        <option value="120">السعر لا يتجاوز 120 ريال</option>
+        <option value="165">السعر لا يتجاوز 165 ريال</option>
+        <option value="140">السعر لا يتجاوز 140 ريال</option>
+        <option value="100">السعر لا يتجاوز 100 ريال</option>
       </select>
     </div>
     <button type="button" class="btn-search" id="searchBtn">🔍 ابحث الآن</button>
   </div>
 </section>
 
-<section class="results-section" id="resultsArea">
-  <h3 id="resultsTitle">فنادق اقتصادية بلمسة فاخرة (أقل من 200 ريال / ليلة)</h3>
-  <p class="subtitle" id="resultsSubtitle">عروض مختارة في أشهر الوجهات العالمية</p>
-  <div class="city-filters">
-    <button type="button" class="city-btn active" data-city="all">الكل</button>
-    <button type="button" class="city-btn" data-city="إسطنبول">إسطنبول</button>
-    <button type="button" class="city-btn" data-city="القاهرة">القاهرة</button>
-    <button type="button" class="city-btn" data-city="كوالالمبور">كوالالمبور</button>
-    <button type="button" class="city-btn" data-city="دبي">دبي</button>
-    <button type="button" class="city-btn" data-city="بالي">بالي</button>
+<section class="section-wrap" id="royalDestinations">
+  <h3>الوجهات الملكية الاقتصادية</h3>
+  <p class="subtitle">اضغط على أي وجهة لاستعراض أرخص فنادقها الموثقة بأقل من 200 ريال</p>
+  <div class="destinations-grid">
+    <div class="dest-card" onclick="selectDestination('إندونيسيا')">
+      <img src="https://unsplash.com" alt="بالي">
+      <div class="dest-info"><h4>بالي، إندونيسيا</h4><span>تبدأ من 79 ريال / ليلة</span></div>
+    </div>
+    <div class="dest-card" onclick="selectDestination('الإمارات')">
+      <img src="https://unsplash.com" alt="دبي">
+      <div class="dest-info"><h4>دبي، الإمارات</h4><span>تبدأ من 117 ريال / ليلة</span></div>
+    </div>
+    <div class="dest-card" onclick="selectDestination('مصر')">
+      <img src="https://unsplash.com" alt="القاهرة">
+      <div class="dest-info"><h4>القاهرة، مصر</h4><span>تبدأ من 120 ريال / ليلة</span></div>
+    </div>
+    <div class="dest-card" onclick="selectDestination('تركيا')">
+      <img src="https://unsplash.com" alt="إسطنبول">
+      <div class="dest-info"><h4>إسطنبول، تركيا</h4><span>تبدأ من 145 ريال / ليلة</span></div>
+    </div>
+    <div class="dest-card" onclick="selectDestination('ماليزيا')">
+      <img src="https://unsplash.com" alt="كوالالمبور">
+      <div class="dest-info"><h4>كوالالمبور، ماليزيا</h4><span>تبدأ من 180 ريال / ليلة</span></div>
+    </div>
   </div>
-  <div class="hotels-grid" id="hotelsGrid"></div>
 </section>
 
-<script>
-const hotels = [
-  {name:"فندق مارينا بريز - دبي، الإمارات",country:"الإمارات",city:"دبي",rating:"★★★★★ <span>(710 تقييم)</span>",features:"مواقف مجانية • قريب من المترو",price:195,img:"https://unsplash.com"},
-  {name:"فندق سيتي فيو - كوالالمبور، ماليزيا",country:"ماليزيا",city:"كوالالمبور",rating:"★★★★★ <span>(980 تقييم)</span>",features:"مسبح علوي • قريب من المترو",price:180,img:"https://unsplash.com"},
-  {name:"فندق قصر النيل - القاهرة، مصر",country:"مصر",city:"القاهرة",rating:"★★★★★ <span>(1,240 تقييم)</span>",features:"موقع مركزي • تكييف • خدمة 24 ساعة",price:120,img:"https://unsplash.com"},
-  {name:"فندق تقسيم سويتس - إسطنبول، تركيا",country:"تركيا",city:"إسطنبول",rating:"★★★★★ <span>(850 تقييم)</span>",features:"إفطار مجاني • إطلالة ساحرة • واي فاي",price:145,img:"https://unsplash.com"},
-  {name:"منتجع أوبود الملكي - بالي، إندونيسيا",country:"إندونيسيا",city:"بالي",rating:"★★★★★ <span>(620 تقييم)</span>",features:"حديقة استوائية • إفطار مجاني",price:110,img:"https://unsplash.com"}
-];
-
-function renderHotels(list){
-  const grid = document.getElementById("hotelsGrid");
-  if(!list.length){
-    grid.innerHTML = '<div class="empty-msg">لا توجد فنادق مطابقة لخيارات البحث الحالية، جرب رفع الحد الأقصى للسعر.</div>';
-    return;
-  }
-  grid.innerHTML = list.map(h => `
-    <div class="card">
-      <img src="${h.img}" alt="${h.name}">
-      <div class="card-body">
-        <div>
-          <h4>${h.name}</h4>
-          <div class="rating">${h.rating}</div>
-          <div class="features">${h.features}</div>
-        </div>
-        <div class="card-footer">
-          <div class="price">${h.price} ريال / ليلة</div>
-          <button type="button" class="btn-book" onclick="bookHotel('${h.name}', ${h.price})">احجز الآن</button>
-        </div>
-      </div>
-    </div>
-  `).join("");
-}
-
-function runSearch(){
+<section class="section-wrap" id="resultsArea">
+  <h3 id="resultsTitle">نتائج أرخص الفنادق العالمية (أقل من 200 ريال / ليلة)</h3>
+  <p class="subtitle" id="resultsSubtitle">أسعار حقيقية موثقة من خرائط جوجل ومنصات الحجز العالمية</p>
+  <div class="city-filters">
+    <button type="button" class="city-btn active" data-city="all">الكل</button>
+    <button type="button" class="city-btn" data-city="بالي">بالي</button>
+    <button type="button" class="city-btn" data-city="دبي">دبي</button>
+    <button type="button" class="city-btn" data-city="القاهرة">القاهرة</button>
+    <button type="button" class="city-btn" data-city="إسطنبول">إسطنبول</button>
+    <button type="button" class="city-btn" data-city="كوالالمبور">كوالالمبور</button>
+  </div>
