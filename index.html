@@ -288,6 +288,29 @@
       text-align: center; color: var(--muted); font-weight: 700; border: 1px solid var(--border);
     }
 
+    /* خانة عداد الزوار أسفل الصفحة */
+    .visitor-counter-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(214, 167, 79, 0.5);
+      padding: 8px 20px;
+      border-radius: 30px;
+      margin-bottom: 12px;
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+    .visitor-counter-box .count-num {
+      background: var(--gold);
+      color: var(--primary);
+      padding: 2px 12px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
     footer {
       background: var(--primary); color: #cbd5e1; text-align: center;
       padding: 24px; margin-top: 60px; font-size: 0.88rem;
@@ -476,7 +499,11 @@
   </div>
 
   <footer>
-    © 2026 عبير للسفر والسياحة - جميع الأسعار معروضة بالريال السعودي (SAR) ولا تتجاوز 200 ريال لليلة
+    <div class="visitor-counter-box">
+      <span>👁️ عدد زوار الموقع:</span>
+      <span class="count-num" id="visitorCountDisplay">1,420</span>
+    </div>
+    <div>© 2026 عبير للسفر والسياحة - جميع الأسعار معروضة بالريال السعودي (SAR) ولا تتجاوز 200 ريال لليلة</div>
   </footer>
 
   <script>
@@ -894,6 +921,21 @@
         renderHotels(hotelsData.filter(h => (city === "all" || h.city === city) && h.price <= maxPrice));
       });
     });
+
+    // تشغيل عداد الزوار أسفل الصفحة
+    (function initVisitorCounter() {
+      const storageKey = "abeer_travel_visitors_count";
+      let count = parseInt(localStorage.getItem(storageKey), 10);
+      if (isNaN(count)) {
+        count = 1420;
+      }
+      count += 1;
+      localStorage.setItem(storageKey, count);
+      const displayEl = document.getElementById("visitorCountDisplay");
+      if (displayEl) {
+        displayEl.textContent = count.toLocaleString("en-US");
+      }
+    })();
 
     // تشغيل العرض الأولي
     runSearch();
