@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>أرخص الفنادق في العالم</title>
+  <title>عبير للسفر والسياحة - أرخص الفنادق في العالم</title>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
@@ -27,7 +27,6 @@
       color: var(--text);
     }
 
-    /* الشريط العلوي */
     header {
       background: #fff;
       padding: 15px 6%;
@@ -39,21 +38,15 @@
       gap: 15px;
     }
 
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
     .logo h1 {
-      font-size: 1.2rem;
+      font-size: 1.35rem;
       color: var(--primary);
       font-weight: 800;
     }
 
     .logo span {
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.8rem;
       color: var(--muted);
       font-weight: 400;
     }
@@ -98,9 +91,8 @@
       cursor: pointer;
     }
 
-    /* القسم الرئيسي والبحث */
     .hero {
-      background: linear-gradient(rgba(235, 243, 250, 0.88), rgba(246, 248, 250, 0.96)),
+      background: linear-gradient(rgba(235, 243, 250, 0.9), rgba(246, 248, 250, 0.97)),
                   url('https://unsplash.com') center/cover;
       text-align: center;
       padding: 60px 6% 80px;
@@ -173,7 +165,6 @@
       background: var(--gold-hover);
     }
 
-    /* قسم النتائج */
     .results-section {
       max-width: 1150px;
       margin: 40px auto;
@@ -300,6 +291,15 @@
       cursor: pointer;
     }
 
+    .empty-msg {
+      grid-column: 1 / -1;
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
     @media (max-width: 850px) {
       .search-box {
         grid-template-columns: 1fr;
@@ -311,10 +311,8 @@
 
   <header>
     <div class="logo">
-      <div>
-        <h1>أرخص الفنادق في العالم</h1>
-        <span>بوابتك لأرخص الإقامات عالمياً</span>
-      </div>
+      <h1>عبير للسفر والسياحة</h1>
+      <span>بوابتك لأرخص الإقامات والفنادق عالمياً</span>
     </div>
     <nav>
       <a href="#">الرئيسية</a>
@@ -361,25 +359,25 @@
         <select id="maxPrice" class="price-limit">
           <option value="200">السعر لا يتجاوز 200 ريال</option>
           <option value="150">السعر لا يتجاوز 150 ريال</option>
-          <option value="100">السعر لا يتجاوز 100 ريال</option>
+          <option value="120">السعر لا يتجاوز 120 ريال</option>
         </select>
       </div>
 
-      <button class="btn-search" onclick="filterHotels()">🔍 بحث</button>
+      <button type="button" class="btn-search" id="searchBtn">🔍 بحث</button>
     </div>
   </section>
 
-  <section class="results-section">
-    <h3>فنادق مميزة بأسعار اقتصادية (أقل من 200 ريال)</h3>
-    <p class="subtitle">عروض مختارة في أشهر الوجهات العالمية</p>
+  <section class="results-section" id="resultsArea">
+    <h3 id="resultsTitle">فنادق مميزة بأسعار اقتصادية (أقل من 200 ريال)</h3>
+    <p class="subtitle" id="resultsSubtitle">عروض مختارة في أشهر الوجهات العالمية</p>
 
     <div class="city-filters">
-      <button class="city-btn active" onclick="filterByCity('all', this)">الكل</button>
-      <button class="city-btn" onclick="filterByCity('إسطنبول', this)">إسطنبول</button>
-      <button class="city-btn" onclick="filterByCity('القاهرة', this)">القاهرة</button>
-      <button class="city-btn" onclick="filterByCity('كوالالمبور', this)">كوالالمبور</button>
-      <button class="city-btn" onclick="filterByCity('دبي', this)">دبي</button>
-      <button class="city-btn" onclick="filterByCity('بالي', this)">بالي</button>
+      <button type="button" class="city-btn active" onclick="filterByCity('all', this)">الكل</button>
+      <button type="button" class="city-btn" onclick="filterByCity('إسطنبول', this)">إسطنبول</button>
+      <button type="button" class="city-btn" onclick="filterByCity('القاهرة', this)">القاهرة</button>
+      <button type="button" class="city-btn" onclick="filterByCity('كوالالمبور', this)">كوالالمبور</button>
+      <button type="button" class="city-btn" onclick="filterByCity('دبي', this)">دبي</button>
+      <button type="button" class="city-btn" onclick="filterByCity('بالي', this)">بالي</button>
     </div>
 
     <div class="hotels-grid" id="hotelsGrid"></div>
@@ -412,7 +410,3 @@
         rating: "★★★★★ <span>رائع (1,240 تقييم)</span>",
         features: "موقع مركزي • تكييف • إطلالة",
         price: 120,
-        img: "https://unsplash.com"
-      },
-      {
-        name: "فندق تقسيم سويتس - إسطنبول، تركيا",
